@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html, body { background: #F7F3EA; color: #1F2A33; }
+body { font-family: var(--font-sans), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid #2F5D7C; outline-offset: 2px; }
+
+.prose-tl { font-family: var(--font-serif), Georgia, serif; font-size: 1.15rem; line-height: 1.75; color: #24303A; }
+.prose-tl p { margin: 0 0 1.15em; }
+.prose-tl h2 { font-size: 1.6rem; line-height: 1.25; margin: 1.8em 0 .6em; color: #1F2A33; }
+.prose-tl h3 { font-size: 1.3rem; margin: 1.5em 0 .5em; }
+.prose-tl a { color: #2F5D7C; text-decoration: underline; text-underline-offset: 3px; }
+.prose-tl blockquote { border-left: 3px solid #B9CBD6; padding: .2em 0 .2em 1.1em; margin: 1.6em 0; color: #3B4954; font-style: italic; }
+.prose-tl ul, .prose-tl ol { margin: 0 0 1.15em 1.3em; } .prose-tl ul { list-style: disc; } .prose-tl ol { list-style: decimal; }
+.prose-tl img { border-radius: 4px; margin: 1.5em 0 .5em; width: 100%; }
+.prose-tl figcaption, .prose-tl em.caption { display:block; font-family: var(--font-sans); font-size: .8rem; color: #5D6872; }
+.prose-tl iframe { width: 100%; aspect-ratio: 16/9; border: 0; margin: 1.5em 0; }
+
+.maplibregl-ctrl-attrib { font-size: 10px; background: rgba(251,248,242,.85) !important; }
+.maplibregl-ctrl-group { border-radius: 8px !important; box-shadow: 0 1px 4px rgba(31,42,51,.15) !important; }
+.chip { @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-[13px] text-ink transition hover:border-harbor; }
+.chip[aria-pressed="true"] { @apply border-harbor bg-harbor text-white; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition disabled:opacity-50; }
+.btn-primary { @apply btn bg-harbor text-white hover:bg-harborDark; }
+.btn-ghost { @apply btn border border-line bg-paper text-ink hover:border-harbor; }
+.field { @apply w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-harbor; }
+.label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-muted; }
