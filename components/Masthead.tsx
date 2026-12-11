@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { Wordmark } from './Icon';
+import { VersionPill } from './VersionPill';
 
 export function Masthead({ community, active }: { community?: { slug: string; name: string }; active?: 'explore' | 'stories' }) {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-4 px-4">
         <Link href="/" aria-label="townlore home"><Wordmark /></Link>
+        <VersionPill />
         {community && (
           <span className="hidden items-center gap-2 text-sm text-muted sm:flex">
             <span aria-hidden>/</span>

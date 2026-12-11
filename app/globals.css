@@ -27,3 +27,6 @@ body { font-family: var(--font-sans), system-ui, sans-serif; -webkit-font-smooth
 .btn-ghost { @apply btn border border-line bg-paper text-ink hover:border-harbor; }
 .field { @apply w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-harbor; }
 .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-muted; }
+/* Map buttons get a full 40px tap target and sit clear of the toolbar */
+.maplibregl-ctrl-group button { width: 40px !important; height: 40px !important; }
+.maplibregl-ctrl-top-right { top: 8px; right: 8px; }

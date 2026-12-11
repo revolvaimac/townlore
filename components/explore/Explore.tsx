@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { markerSvg } from '@/lib/icons';
-import { streetViewUrl } from '@/lib/streetview';
+import { StreetView } from '@/components/public/StreetView';
 import { ShareBar } from '@/components/public/ShareBar';
 import { MAP_ATTRIBUTION, MAP_STYLE } from '@/lib/site';
 import type { Category, Community, Neighborhood, Place, Story } from '@/lib/types';
@@ -262,7 +262,10 @@ export default function Explore({ community, categories, neighborhoods, places, 
     return (
       <li>
         <button onClick={() => { setSelectedSlug(p.slug); setSheet('half'); setView('map'); }} className="flex w-full items-start gap-3 rounded-lg p-2 text-left hover:bg-sand/60" data-testid="place-card">
-          <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full text-white" style={{ background: c?.color || '#2F5D7C' }}><Icon name={c?.icon || 'pin'} size={17} /></span>
+          {p.featured_image_url
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img src={p.featured_image_url} alt="" loading="lazy" className="h-14 w-20 shrink-0 rounded-md object-cover" data-testid="card-photo" />
+            : <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full text-white" style={{ background: c?.color || '#2F5D7C' }}><Icon name={c?.icon || 'pin'} size={17} /></span>}
           <span className="min-w-0">
             <span className="block font-serif text-[1.05rem] leading-snug text-ink">{p.name}</span>
             <span className="block text-xs text-muted">{c?.name}{p.neighborhood_id && nbById[p.neighborhood_id] ? ` · ${nbById[p.neighborhood_id].name}` : ''}{me ? ` · ${(distanceKm(me, [p.lng!, p.lat!]) * 0.621).toFixed(1)} mi` : ''}</span>
@@ -328,7 +331,7 @@ export default function Explore({ community, categories, neighborhoods, places, 
         {selected.featured_image_url ? (
           <figure className="mb-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={selected.featured_image_url} alt={selected.name} className="aspect-[3/2] w-full rounded-lg object-cover" />
+            <img src={selected.featured_image_url} alt={selected.featured_image_alt || selected.name} className="aspect-[3/2] w-full rounded-lg object-cover" data-testid="panel-photo" />
             {selected.image_credit && <figcaption className="mt-1 text-[11px] text-muted">{selected.image_credit}</figcaption>}
           </figure>
         ) : (
@@ -344,12 +347,19 @@ export default function Explore({ community, categories, neighborhoods, places, 
         <div className="mt-4 flex flex-wrap gap-2">
           <Link href={`/${community.slug}/places/${selected.slug}`} className="btn-primary">Read the story</Link>
           <a href={directions(selected)} target="_blank" rel="noopener noreferrer" className="btn-ghost">Directions</a>
-          <a href={streetViewUrl(selected.lat!, selected.lng!)} target="_blank" rel="noopener noreferrer" className="btn-ghost" data-testid="street-view">Street View</a>
-          <button onClick={() => streetLevel(selected)} className="btn-ghost" data-testid="street-level">Zoom to street</button>
+          <button onClick={() => streetLevel(selected)} className="btn-ghost" data-testid="street-level">Zoom map to street</button>
         </div>
-        {(selected.gallery?.length || selected.videos?.length) ? (
-          <p className="mt-3 text-sm text-muted">{[selected.gallery?.length ? `${selected.gallery.length} photo${selected.gallery.length > 1 ? 's' : ''}` : '', selected.videos?.length ? `${selected.videos.length} video${selected.videos.length > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')} on the full page</p>
+        {selected.gallery?.length ? (
+          <ul className="mt-4 flex gap-2 overflow-x-auto pb-1" data-testid="panel-gallery">
+            {selected.gallery.map((g) => (
+              <li key={g.url} className="shrink-0"><Link href={`/${community.slug}/places/${selected.slug}#photos`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={g.url} alt={g.alt || g.caption || selected.name} loading="lazy" className="h-20 w-28 rounded-md object-cover" />
+              </Link></li>
+            ))}
+          </ul>
         ) : null}
+        {selected.lat != null && <StreetView key={selected.id} lat={selected.lat} lng={selected.lng!} name={selected.name} height={220} className="mt-4" />}
         {selected.tags?.length ? <ul className="mt-3 flex flex-wrap gap-1.5">{selected.tags.map((tg) => <li key={tg}><button type="button" className="chip" onClick={() => { setSelectedSlug(null); setQuery(tg); }}>#{tg}</button></li>)}</ul> : null}
         {origin && <div className="mt-4"><ShareBar compact url={`${origin}/${community.slug}/places/${selected.slug}`} title={`${selected.name}, ${community.name}`} text={selected.summary} image={selected.featured_image_url} /></div>}
         {placeStories.length > 0 && (
@@ -383,42 +393,41 @@ export default function Explore({ community, categories, neighborhoods, places, 
 
   return (
     <div className="relative flex h-[calc(100dvh-3.5rem)] flex-col lg:flex-row">
-      {/* Map area */}
-      <div className="relative h-full lg:w-[70%]">
-        <div className="absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-paper/95 to-paper/0 pb-3">
+      {/* Map column: search and filters get their own bar, so they never cover the map's controls */}
+      <div className="flex h-full min-h-0 flex-col lg:w-[70%]">
+        <div className="z-10 shrink-0 border-b border-line bg-paper" data-testid="map-toolbar">
           <div className="flex items-center gap-2 px-3 pt-3">
-            <label className="relative flex-1 lg:max-w-sm">
+            <label className="relative min-w-0 flex-1 lg:max-w-sm">
               <span className="sr-only">Search places</span>
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${community.name}`} className="field rounded-full pl-4 shadow-sm" data-testid="search" />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${community.name}`} className="field rounded-full pl-4" data-testid="search" type="search" enterKeyHint="search" />
             </label>
-            <button onClick={locate} className="btn-ghost rounded-full px-3 shadow-sm" aria-label="Show places near me" title="Near me"><Icon name="pin" size={16} /> <span className="hidden sm:inline">Near me</span></button>
-            <button onClick={resetView} className="btn-ghost rounded-full px-3 shadow-sm" title="Reset map">Reset</button>
-            <button onClick={() => setView(view === 'map' ? 'list' : 'map')} className="btn-ghost rounded-full px-3 shadow-sm lg:hidden" aria-pressed={view === 'list'}>{view === 'map' ? 'List' : 'Map'}</button>
+            <button onClick={locate} className="btn-ghost h-10 shrink-0 rounded-full px-3" aria-label="Show places near me" title="Near me"><Icon name="pin" size={16} /> <span className="hidden sm:inline">Near me</span></button>
+            <button onClick={resetView} className="btn-ghost h-10 shrink-0 rounded-full px-3" title="Reset map and filters" data-testid="reset">Reset</button>
+            <button onClick={() => setView(view === 'map' ? 'list' : 'map')} className="btn-ghost h-10 shrink-0 rounded-full px-3 lg:hidden" aria-pressed={view === 'list'} data-testid="toggle-list">{view === 'map' ? 'List' : 'Map'}</button>
           </div>
           {Filters}
-          {locError && <p className="mx-3 rounded bg-paper px-3 py-1 text-xs text-brick">{locError}</p>}
+          {locError && <p className="mx-3 mb-2 rounded bg-sand px-3 py-1 text-xs text-brick">{locError}</p>}
         </div>
-        <div ref={mapEl} className="h-full w-full" role="region" aria-label={`Map of ${community.name}`} data-testid="map" />
-        {/* Legend */}
-        <details className="absolute bottom-8 right-3 z-10 hidden max-w-[220px] rounded-lg border border-line bg-paper/95 p-3 text-xs shadow lg:block">
-          <summary className="cursor-pointer font-semibold text-ink">Legend</summary>
-          <ul className="mt-2 space-y-1.5">
-            {usedCats.map((c) => <li key={c.id} className="flex items-center gap-2"><span className="grid h-5 w-5 place-items-center rounded-full text-white" style={{ background: c.color }}><Icon name={c.icon} size={12} strokeWidth={2.2} /></span>{c.name}</li>)}
-            <li className="flex items-center gap-2"><span className="inline-block h-0 w-5 border-t-2 border-dashed border-harbor" />Town boundary (official)</li>
-            <li className="flex items-center gap-2"><span className="inline-block h-3 w-5 rounded-sm bg-tide/60" />Neighborhood (approximate)</li>
-          </ul>
-        </details>
+        <div className="relative min-h-0 flex-1">
+          <div ref={mapEl} className="h-full w-full" role="region" aria-label={`Map of ${community.name}`} data-testid="map" />
+          {/* Legend */}
+          <details className="absolute bottom-8 right-3 z-10 hidden max-w-[220px] rounded-lg border border-line bg-paper/95 p-3 text-xs shadow lg:block">
+            <summary className="cursor-pointer font-semibold text-ink">Legend</summary>
+            <ul className="mt-2 space-y-1.5">
+              {usedCats.map((c) => <li key={c.id} className="flex items-center gap-2"><span className="grid h-5 w-5 place-items-center rounded-full text-white" style={{ background: c.color }}><Icon name={c.icon} size={12} strokeWidth={2.2} /></span>{c.name}</li>)}
+              <li className="flex items-center gap-2"><span className="inline-block h-0 w-5 border-t-2 border-dashed border-harbor" />Town boundary (official)</li>
+              <li className="flex items-center gap-2"><span className="inline-block h-3 w-5 rounded-sm bg-tide/60" />Neighborhood (approximate)</li>
+            </ul>
+          </details>
+          {/* Mobile: list view covers the map only, keeping search and filters in place */}
+          {view === 'list' && <div className="absolute inset-0 z-20 overflow-y-auto bg-paper lg:hidden" data-testid="list-view">{Overview}</div>}
+        </div>
       </div>
 
       {/* Desktop editorial panel */}
       <aside className="hidden h-full overflow-y-auto border-l border-line bg-paper lg:block lg:w-[30%]" aria-live="polite">
         {PlacePanel || Overview}
       </aside>
-
-      {/* Mobile: list view */}
-      {view === 'list' && (
-        <div className="absolute inset-x-0 bottom-0 top-[7.5rem] z-20 overflow-y-auto bg-paper lg:hidden">{Overview}</div>
-      )}
 
       {/* Mobile: draggable bottom sheet */}
       {view === 'map' && (

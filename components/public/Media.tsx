@@ -16,13 +16,13 @@ export function Gallery({ items, alt }: { items: MediaItem[]; alt: string }) {
   if (!items.length) return null;
   const cur = open == null ? null : items[open];
   return (
-    <section className="mt-10" data-testid="gallery">
+    <section className="mt-10 scroll-mt-20" id="photos" data-testid="gallery">
       <h2 className="mb-3 font-serif text-2xl">Photos</h2>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {items.map((m, i) => (
           <li key={m.url}><button type="button" onClick={() => setOpen(i)} className="block w-full overflow-hidden rounded-lg" aria-label={`Open photo ${i + 1}${m.caption ? `: ${m.caption}` : ''}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={m.url} alt={m.caption || alt} loading="lazy" className="aspect-square w-full object-cover transition hover:scale-[1.03]" />
+            <img src={m.url} alt={m.alt || m.caption || alt} loading="lazy" className="aspect-square w-full object-cover transition hover:scale-[1.03]" />
           </button></li>
         ))}
       </ul>
@@ -30,7 +30,7 @@ export function Gallery({ items, alt }: { items: MediaItem[]; alt: string }) {
         <div role="dialog" aria-modal="true" aria-label="Photo viewer" className="fixed inset-0 z-50 grid place-items-center bg-black/85 p-4" onClick={() => setOpen(null)}>
           <figure className="max-h-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cur.url} alt={cur.caption || alt} className="max-h-[80vh] w-auto rounded" />
+            <img src={cur.url} alt={cur.alt || cur.caption || alt} className="max-h-[80vh] w-auto rounded" />
             <figcaption className="mt-2 flex items-center gap-3 text-sm text-white/85">
               <span className="flex-1">{cur.caption}{cur.credit ? <span className="text-white/60"> · {cur.credit}</span> : null}</span>
               {items.length > 1 && <>
