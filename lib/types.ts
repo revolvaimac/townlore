@@ -8,6 +8,7 @@ export type Community = {
   center_lng: number; center_lat: number; default_zoom: number; max_bounds: [[number, number], [number, number]] | null;
   boundary_query: string | null; boundary_geojson: GeoJSON.Geometry | null; boundary_source: string | null;
   cover_image_url: string | null; cover_image_credit: string | null; is_published: boolean; is_test: boolean;
+  curator_title?: string | null; curator_url?: string | null; curator_photo_credit?: string | null; curator_photos?: MediaItem[]; curator_bio_approved?: boolean;
 };
 export type Category = { id: string; community_id: string; slug: string; name: string; description: string | null; icon: string; color: string; sort_order: number };
 export type Neighborhood = { id: string; community_id: string; slug: string; name: string; description: string | null; color: string; geojson: GeoJSON.Geometry | null; is_official: boolean; boundary_note: string | null; sort_order: number;

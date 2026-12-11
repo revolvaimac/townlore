@@ -1,9 +1,20 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
-export const APP_VERSION = '0.5.0';
+export const APP_VERSION = '0.5.1';
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.5.1',
+    date: 'December 11, 2026',
+    shipped: [
+      'Howe Allen as Fairhaven’s Town steward and guide. He now appears on the map’s opening panel, on the guided tour’s opening screen ("Your guide"), and on story bylines. All of these link to a new Meet your guide page.',
+      'Studio town settings now have a steward section: name, title, bio with an "approved by the steward" checkbox, website, portrait photo with credit, and extra photos. Each town can have its own steward.',
+    ],
+    notYet: [
+      'Howe’s photo and bio are not on the site yet, because we don’t have an approved photo or bio. Until they’re added, the site shows his initials instead of a photo and a one-line description of his role. Nothing is made up.',
+    ],
+  },
   {
     version: '0.5.0',
     date: 'December 11, 2026',

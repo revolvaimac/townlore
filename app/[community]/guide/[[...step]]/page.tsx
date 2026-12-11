@@ -42,7 +42,8 @@ export default async function Guide({ params }: { params: { community: string; s
   return (
     <Guided
       base={`/${c.slug}/guide`} exitHref={`/${c.slug}`} initialStep={step} chapters={chapters}
-      intro={{ eyebrow: `${c.name}, ${c.state || 'Massachusetts'}`, title: c.name, subtitle: c.tagline, text: c.intro, ...cover }}
+      intro={{ eyebrow: `${c.name}, ${c.state || 'Massachusetts'}`, title: c.name, subtitle: c.tagline, text: c.intro, ...cover,
+        guide: c.curator_name ? { name: c.curator_name, title: c.curator_title || 'Town steward and guide', photo: c.curator_photo_url, href: `/${c.slug}/steward` } : null }}
     />
   );
 }

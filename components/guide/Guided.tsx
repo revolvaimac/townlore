@@ -10,7 +10,8 @@ export type Chapter = {
   slug: string; name: string; eyebrow: string | null; lat: number; lng: number;
   image: string | null; imageAlt: string | null; credit: string | null; text: string; href: string; website: string | null;
 };
-export type GuideIntro = { eyebrow: string; title: string; subtitle: string | null; text: string | null; image: string | null; credit: string | null };
+export type GuideIntro = { eyebrow: string; title: string; subtitle: string | null; text: string | null; image: string | null; credit: string | null;
+  guide?: { name: string; title: string; photo: string | null; href: string } | null };
 
 const sentences = (t: string) => (t.match(/[^.!?]+[.!?]+(?:["”’)]+)?|[^.!?]+$/g) || [t]).map((s) => s.trim()).filter(Boolean);
 
@@ -152,6 +153,15 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
               <h1 className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">{intro.title}</h1>
               {intro.subtitle && <p className="mt-2 font-serif text-lg italic text-white/85">{intro.subtitle}</p>}
               {intro.text && <p className="mx-auto mt-4 max-w-xl border-t border-white/20 pt-4 text-[15px] leading-relaxed text-white/85">{intro.text}</p>}
+              {intro.guide && (
+                <Link href={intro.guide.href} className="mx-auto mt-5 flex w-fit items-center gap-3 rounded-full bg-white/10 py-1.5 pl-1.5 pr-4 text-left hover:bg-white/20" data-testid="guide-steward">
+                  {intro.guide.photo
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={intro.guide.photo} alt="" className="h-10 w-10 rounded-full object-cover" />
+                    : <span className="grid h-10 w-10 place-items-center rounded-full bg-harbor font-serif text-sm">{intro.guide.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('')}</span>}
+                  <span><span className="block text-[10px] uppercase tracking-[0.18em] text-white/70">Your guide · {intro.guide.title}</span><span className="block font-serif">{intro.guide.name}</span></span>
+                </Link>
+              )}
               <p className="mt-4 text-xs text-white/70">{chapters.length} stops · about {Math.max(2, Math.round(chapters.length * 0.75))} minutes with narration</p>
             </div>
             <div className="mt-6 flex flex-col items-center gap-3">

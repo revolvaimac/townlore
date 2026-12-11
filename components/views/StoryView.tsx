@@ -20,7 +20,7 @@ export function StoryView({ c, s, stops, start, url, children }: { c: Community;
       <p className="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-brick">{label}{s.historical_dates ? ` · ${s.historical_dates}` : ''}</p>
       <h1 className="mt-2 font-serif text-4xl leading-tight sm:text-5xl">{s.title}</h1>
       {s.subtitle && <p className="mt-3 font-serif text-xl italic text-muted">{s.subtitle}</p>}
-      <p className="mt-4 text-sm text-muted" data-testid="byline">By <span className="text-ink">{s.author_name || c.curator_name}</span>{s.published_at ? ` · ${formatDate(s.published_at)}` : ''}{s.updated_at && s.published_at && new Date(s.updated_at).getTime() - new Date(s.published_at).getTime() > 86400000 ? ` · Updated ${formatDate(s.updated_at)}` : ''}</p>
+      <p className="mt-4 text-sm text-muted" data-testid="byline">By {(s.author_name || c.curator_name) === c.curator_name ? <Link href={`/${c.slug}/steward`} className="text-ink underline-offset-2 hover:underline">{c.curator_name}, {(c.curator_title || 'Town steward and guide').toLowerCase()}</Link> : <span className="text-ink">{s.author_name}</span>}{s.published_at ? ` · ${formatDate(s.published_at)}` : ''}{s.updated_at && s.published_at && new Date(s.updated_at).getTime() - new Date(s.published_at).getTime() > 86400000 ? ` · Updated ${formatDate(s.updated_at)}` : ''}</p>
       {s.featured_image_url && (
         <figure className="mt-8">
           {/* eslint-disable-next-line @next/next/no-img-element */}

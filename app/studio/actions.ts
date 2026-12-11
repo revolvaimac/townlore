@@ -177,6 +177,9 @@ export async function saveSettings(communitySlug: string, f: FormData): Promise<
       tagline: s(f, 'tagline'), intro: s(f, 'intro'), curator_name: s(f, 'curator_name'), curator_bio: s(f, 'curator_bio'),
       curator_photo_url: s(f, 'curator_photo_url'), presented_by: s(f, 'presented_by'),
       cover_image_url: s(f, 'cover_image_url'), cover_image_credit: s(f, 'cover_image_credit'),
+      curator_title: s(f, 'curator_title') || 'Town steward and guide', curator_url: s(f, 'curator_url'),
+      curator_photo_credit: s(f, 'curator_photo_credit'), curator_bio_approved: f.get('curator_bio_approved') === 'on',
+      curator_photos: (() => { try { return JSON.parse(String(f.get('gallery') || '[]')); } catch { return []; } })(),
     }).eq('id', c.id);
     if (error) return { ok: false, error: error.message };
     refresh(c.slug);

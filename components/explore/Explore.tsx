@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { markerSvg } from '@/lib/icons';
 import { StreetView } from '@/components/public/StreetView';
+import { StewardCard } from '@/components/public/Steward';
 import { ShareBar } from '@/components/public/ShareBar';
 import { MAP_ATTRIBUTION, MAP_STYLE } from '@/lib/site';
 import type { Category, Community, Neighborhood, Place, Story } from '@/lib/types';
@@ -286,7 +287,7 @@ export default function Explore({ community, categories, neighborhoods, places, 
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/15 text-lg">▶</span>
           <span><span className="block font-serif text-lg">Take the guided tour</span><span className="text-sm text-white/75">Fly stop to stop with photos, street level and narration</span></span>
         </Link>
-        {community.curator_name && <p className="mt-3 text-sm text-muted">Personally curated by <span className="text-ink">{community.curator_name}</span>.</p>}
+        {community.curator_name && <div className="mt-4"><StewardCard c={community} /></div>}
       </div>
       {featured && (
         <Link href={`/${community.slug}/stories/${featured.slug}`} className="block rounded-xl border border-line bg-paper p-4 transition hover:border-harbor">
