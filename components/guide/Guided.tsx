@@ -120,7 +120,7 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-ink text-ink" data-testid="guide">
-      <div ref={el} className="absolute inset-0" aria-label="Map" />
+      <div className="absolute inset-0"><div ref={el} className="h-full w-full" aria-label="Map" /></div>
 
       {/* Top bar */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-3 bg-gradient-to-b from-black/55 to-transparent px-4 py-3 text-white">

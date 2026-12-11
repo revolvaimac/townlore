@@ -1,9 +1,14 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
-export const APP_VERSION = '0.5.1';
+export const APP_VERSION = '0.5.2';
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.5.2',
+    date: 'December 11, 2026',
+    shipped: ['Fixed: in versions 0.5.0 and 0.5.1 the guided tour showed a dark background instead of the map. The map now shows and flies from stop to stop.'],
+  },
   {
     version: '0.5.1',
     date: 'December 11, 2026',
