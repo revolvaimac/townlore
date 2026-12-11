@@ -23,7 +23,9 @@ export function Gallery({ items, alt }: { items: MediaItem[]; alt: string }) {
           <li key={m.url}><button type="button" onClick={() => setOpen(i)} className="block w-full overflow-hidden rounded-lg" aria-label={`Open photo ${i + 1}${m.caption ? `: ${m.caption}` : ''}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={m.url} alt={m.alt || m.caption || alt} loading="lazy" className="aspect-square w-full object-cover transition hover:scale-[1.03]" />
-          </button></li>
+          </button>
+          {(m.caption || m.credit) && <p className="mt-1 text-[11px] leading-snug text-muted" data-testid="gallery-credit">{m.caption}{m.caption && m.credit ? ' · ' : ''}{m.credit}</p>}
+          </li>
         ))}
       </ul>
       {cur && (

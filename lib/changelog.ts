@@ -1,9 +1,28 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
-export const APP_VERSION = '0.4.0';
+export const APP_VERSION = '0.5.0';
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.5.0',
+    date: 'December 11, 2026',
+    shipped: [
+      'Guided tour, inspired by CyArk Tapestry: a full-screen opening with a Start button. The map then flies from stop to stop. Each chapter has a big photo, a Street level toggle, the story, Directions and the official website. A numbered rail lets you jump between chapters, there are Previous, Play and Next controls, and every chapter has its own link. Open it from "▶ Tour" at the top of any Fairhaven page.',
+      'Read-aloud narration with captions, using the voice built into your phone or browser. You can also start the tour without narration.',
+      'Official website links for all 6 published places, on the map panel, the place page and the tour. Each link was opened and checked. Fort Phoenix and the State Reservation both link to the state DCR page because the town no longer has its own Fort Phoenix page.',
+      'Visiting details for Fort Phoenix State Reservation: hours, parking, beach access and dog rules, from the state DCR page.',
+      'Every gallery photo now shows its photographer and license under the thumbnail.',
+      'Tags on all 6 places, such as charles-brigham, henry-h-rogers, revolutionary-war and beach.',
+      'Studio: a Team page where owners invite people by link, revoke invitations, change roles and remove people. Also an invitation page where new editors set their own password, and a Your account page.',
+    ],
+    notYet: [
+      'The tour visits the published places in walking order from the town center. It is not a tour written by Howe; his written tours come with the Town Journal work.',
+      'Narration uses the device’s computer voice. No recorded audio yet.',
+      'The Studio publishing and invitation screens still need an end-to-end test by a signed-in editor.',
+      'Fairhaven High School is a working school, and its website is the school’s own page.',
+    ],
+  },
   {
     version: '0.4.0',
     date: 'December 11, 2026',

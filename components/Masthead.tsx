@@ -19,6 +19,7 @@ export function Masthead({ community, active }: { community?: { slug: string; na
             <>
               <Link href={`/${community.slug}`} className={`rounded px-3 py-1.5 ${active === 'explore' ? 'bg-sand text-ink' : 'text-muted hover:text-ink'}`}>Explore</Link>
               <Link href={`/${community.slug}/stories`} className={`rounded px-3 py-1.5 ${active === 'stories' ? 'bg-sand text-ink' : 'text-muted hover:text-ink'}`}>Stories</Link>
+              <Link href={`/${community.slug}/guide`} className="ml-1 rounded-full bg-harbor px-3 py-1.5 text-white hover:bg-harborDark" data-testid="nav-guide">▶ Tour</Link>
             </>
           ) : (
             <Link href="/#towns" className="rounded px-3 py-1.5 text-muted hover:text-ink">Towns</Link>

@@ -15,7 +15,7 @@ export async function middleware(request: NextRequest) {
   });
   const { data: { user } } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
-  if (path.startsWith('/studio') && !path.startsWith('/studio/login') && !path.startsWith('/studio/auth') && !user) {
+  if (path.startsWith('/studio') && !path.startsWith('/studio/login') && !path.startsWith('/studio/auth') && !path.startsWith('/studio/invite') && !user) {
     const url = request.nextUrl.clone();
     url.pathname = '/studio/login';
     url.searchParams.set('next', path);

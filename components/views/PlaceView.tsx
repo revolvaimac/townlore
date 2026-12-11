@@ -38,8 +38,9 @@ export function PlaceView({ c, p, cat, area, stories, nearby, url, children }:
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {dest && <a className="btn-primary" href={`https://www.google.com/maps/dir/?api=1&destination=${dest.lat},${dest.lng}`} target="_blank" rel="noopener noreferrer" data-testid="directions">Directions{p.access_lat != null ? ' to public access' : ''}</a>}
           <Link className="btn-ghost" href={`/${c.slug}?place=${p.slug}&z=18`}>See it on the map</Link>
-          {p.website_url && <a className="btn-ghost" href={p.website_url} target="_blank" rel="noopener noreferrer">Website</a>}
+          {p.website_url && <a className="btn-ghost" href={p.website_url} target="_blank" rel="noopener noreferrer" data-testid="website">Official website ↗</a>}
         </div>
+        {p.website_url && <p className="mt-2 text-xs text-muted">Website: {(() => { try { return new URL(p.website_url).hostname.replace(/^www\./, ''); } catch { return p.website_url; } })()}</p>}
         {p.access_note && <p className="mt-3 rounded-md bg-[#FBEBD5] px-3 py-2 text-sm text-[#7A4B12]" data-testid="access-note"><span className="font-semibold">Before you go: </span>{p.access_note}</p>}
       </section>
       {p.lat != null && <StreetView lat={p.lat} lng={p.lng!} name={p.name} height={340} className="mt-8" />}

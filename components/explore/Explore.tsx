@@ -282,6 +282,10 @@ export default function Explore({ community, categories, neighborhoods, places, 
         <h1 className="mt-1 font-serif text-[2rem] leading-tight text-ink">Discover {community.name}</h1>
         {community.tagline && <p className="mt-2 font-serif text-lg italic text-muted">{community.tagline}</p>}
         {community.intro && <p className="mt-3 text-[15px] leading-relaxed text-ink/85">{community.intro}</p>}
+        <Link href={`/${community.slug}/guide`} className="mt-4 flex items-center gap-3 rounded-xl bg-ink p-4 text-white hover:bg-harborDark" data-testid="overview-guide">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/15 text-lg">▶</span>
+          <span><span className="block font-serif text-lg">Take the guided tour</span><span className="text-sm text-white/75">Fly stop to stop with photos, street level and narration</span></span>
+        </Link>
         {community.curator_name && <p className="mt-3 text-sm text-muted">Personally curated by <span className="text-ink">{community.curator_name}</span>.</p>}
       </div>
       {featured && (
@@ -347,6 +351,7 @@ export default function Explore({ community, categories, neighborhoods, places, 
         <div className="mt-4 flex flex-wrap gap-2">
           <Link href={`/${community.slug}/places/${selected.slug}`} className="btn-primary">Read the story</Link>
           <a href={directions(selected)} target="_blank" rel="noopener noreferrer" className="btn-ghost">Directions</a>
+          {selected.website_url && <a href={selected.website_url} target="_blank" rel="noopener noreferrer" className="btn-ghost" data-testid="panel-website">Official website ↗</a>}
           <button onClick={() => streetLevel(selected)} className="btn-ghost" data-testid="street-level">Zoom map to street</button>
         </div>
         {selected.gallery?.length ? (

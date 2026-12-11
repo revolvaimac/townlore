@@ -9,7 +9,7 @@ import { formatDate } from '@/lib/text';
 export const dynamic = 'force-dynamic';
 
 export default async function Dashboard({ params }: { params: { community: string } }) {
-  const { sb, user, community: c, categories } = await loadStudio(params.community);
+  const { sb, user, isOwner, community: c, categories } = await loadStudio(params.community);
   const [{ data: places }, { data: stories }, { data: notes }, { count: pendingComments }] = await Promise.all([
     sb.from('places').select('id,name,status,lat,category_id,updated_at').eq('community_id', c.id).order('updated_at', { ascending: false }),
     sb.from('stories').select('id,title,status,published_at,updated_at').eq('community_id', c.id).order('updated_at', { ascending: false }),
@@ -25,8 +25,8 @@ export default async function Dashboard({ params }: { params: { community: strin
         {!!pendingComments && <Link href={`/studio/${c.slug}/comments`} className="mt-4 block rounded-xl border border-brick/40 bg-[#FBF1EC] px-4 py-3 text-sm hover:border-brick" data-testid="pending-comments">{pendingComments} visitor comment{pendingComments > 1 ? 's' : ''} waiting for your review →</Link>}
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           <Link href={`/studio/${c.slug}/places/new`} className="flex items-center gap-3 rounded-xl bg-harbor p-5 text-white hover:bg-harborDark" data-testid="add-place"><Icon name="pin" size={26} /><span><span className="block font-serif text-xl">Add a place</span><span className="text-sm text-white/80">Drop a pin and tell its story</span></span></Link>
-          <Link href={`/studio/${c.slug}/stories/new`} className="flex items-center gap-3 rounded-xl border border-line bg-paper p-5 hover:border-harbor" data-testid="write-story"><Icon name="columns" size={26} /><span><span className="block font-serif text-xl">Write a story</span><span className="text-sm text-muted">Long-form, with photos</span></span></Link>
-          <a href="#notes" className="flex items-center gap-3 rounded-xl border border-line bg-paper p-5 hover:border-harbor"><Icon name="star" size={26} /><span><span className="block font-serif text-xl">Add a note</span><span className="text-sm text-muted">Quick ideas for later</span></span></a>
+          <Link href={`/studio/${c.slug}/stories/new`} className="flex items-center gap-3 rounded-xl border border-line bg-paper p-5 hover:border-harbor" data-testid="write-story"><Icon name="columns" size={26} /><span><span className="block font-serif text-xl">New journal post</span><span className="text-sm text-muted">Story, Howe’s pick or tour</span></span></Link>
+          <Link href={`/studio/${c.slug}/neighborhoods`} className="flex items-center gap-3 rounded-xl border border-line bg-paper p-5 hover:border-harbor" data-testid="edit-areas"><Icon name="star" size={26} /><span><span className="block font-serif text-xl">Edit neighborhoods</span><span className="text-sm text-muted">Areas and outlines</span></span></Link>
         </div>
         <div className="mt-10 grid gap-8 lg:grid-cols-2">
           <section>
@@ -58,7 +58,9 @@ export default async function Dashboard({ params }: { params: { community: strin
           <Link className="btn-ghost" href={`/studio/${c.slug}/comments`}>Comments{pendingComments ? ` (${pendingComments})` : ''}</Link>
           <Link className="btn-ghost" href={`/studio/${c.slug}/categories`}>Categories</Link>
           <Link className="btn-ghost" href={`/studio/${c.slug}/neighborhoods`}>Neighborhoods</Link>
-          <Link className="btn-ghost" href={`/studio/${c.slug}/settings`}>Town settings</Link>
+          {isOwner && <Link className="btn-ghost" href={`/studio/${c.slug}/team`} data-testid="team-link">Team and invitations</Link>}
+          {isOwner && <Link className="btn-ghost" href={`/studio/${c.slug}/settings`}>Town settings</Link>}
+          <Link className="btn-ghost" href="/studio/account">Your account</Link>
         </nav>
       </main>
     </>
