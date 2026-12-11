@@ -268,7 +268,7 @@ export default function Explore({ community, categories, neighborhoods, places, 
   const Overview = (
     <div className="space-y-6 p-5">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-harbor">Townlore {community.name}</p>
+        <p className="text-xs font-semibold tracking-[0.18em] text-harbor">townlore {community.name}</p>
         <h1 className="mt-1 font-serif text-[2rem] leading-tight text-ink">Discover {community.name}</h1>
         {community.tagline && <p className="mt-2 font-serif text-lg italic text-muted">{community.tagline}</p>}
         {community.intro && <p className="mt-3 text-[15px] leading-relaxed text-ink/85">{community.intro}</p>}

@@ -18,7 +18,7 @@ export default async function Stories({ params }: { params: { community: string 
     <>
       <Masthead community={c} active="stories" />
       <main className="mx-auto max-w-3xl px-4 py-12">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-harbor">townlore {c.name}</p>
+        <p className="text-xs font-semibold tracking-[0.18em] text-harbor">townlore {c.name}</p>
         <h1 className="mt-2 font-serif text-5xl">Stories</h1>
         {c.tagline && <p className="mt-3 font-serif text-lg italic text-muted">{c.tagline}</p>}
         <ul className="mt-10 divide-y divide-line">

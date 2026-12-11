@@ -196,7 +196,7 @@ create policy comm_admin_del on public.communities for delete using (public.is_p
 
 create policy prof_self on public.profiles for select using (id = auth.uid() or public.is_platform_admin());
 create policy prof_self_upd on public.profiles for update using (id = auth.uid())
-  with check (id = auth.uid() and is_platform_admin = (select p.is_platform_admin from public.profiles p where p.id = auth.uid()));
+  with check (id = auth.uid() and is_platform_admin = public.is_platform_admin());
 
 create policy mem_read on public.community_members for select using (user_id = auth.uid() or public.is_platform_admin());
 create policy mem_admin on public.community_members for all using (public.is_platform_admin()) with check (public.is_platform_admin());

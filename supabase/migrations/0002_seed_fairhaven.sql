@@ -5,7 +5,7 @@ with c as (
     'History, architecture and coastal life, through the eyes of Howe Allen.',
     'Explore the history, architecture, neighborhoods and hidden stories of one of New England''s coastal communities. Settled in 1659 as part of Dartmouth and incorporated in 1812, Fairhaven shares a harbor, and a whaling and fishing heritage, with New Bedford across the Acushnet River.',
     'Howe Allen',
-    'Howe Allen of The Howe Allen Group curates Townlore Fairhaven.',
+    'Howe Allen of The Howe Allen Group curates townlore Fairhaven.',
     'Presented by The Howe Allen Group, powered by revolv.',
     -70.9042, 41.6375, 12.6, '[[-71.02,41.52],[-70.74,41.74]]'::jsonb,
     'Fairhaven, Bristol County, Massachusetts', 'OpenStreetMap contributors (ODbL), via Nominatim', true)
