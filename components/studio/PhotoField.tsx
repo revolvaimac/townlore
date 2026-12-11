@@ -3,14 +3,17 @@ import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 
 /** Uploads to the community's folder in the public media bucket; storage policies limit writes to its editors. */
+export async function uploadMedia(communityId: string, file: Blob, ext: string, contentType: string) {
+  const path = `${communityId}/${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${ext.toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin'}`;
+  const sb = createClient();
+  const { error } = await sb.storage.from('media').upload(path, file, { contentType: contentType.split(';')[0], cacheControl: '31536000', upsert: false });
+  if (error) throw new Error(/mime|type/i.test(error.message) ? 'That file type is not supported.' : /size|large/i.test(error.message) ? 'That file is too large.' : error.message);
+  return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+}
+
 export async function uploadImage(communityId: string, file: File) {
   if (file.size > 15 * 1024 * 1024) throw new Error('Photos must be under 15 MB.');
-  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const path = `${communityId}/${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${ext}`;
-  const sb = createClient();
-  const { error } = await sb.storage.from('media').upload(path, file, { contentType: file.type, cacheControl: '31536000', upsert: false });
-  if (error) throw new Error(error.message);
-  return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+  return uploadMedia(communityId, file, file.name.split('.').pop() || 'jpg', file.type || 'image/jpeg');
 }
 
 export function PhotoField({ communityId, name, value, onChange, label = 'Featured photo' }: { communityId: string; name: string; value: string; onChange: (v: string) => void; label?: string }) {

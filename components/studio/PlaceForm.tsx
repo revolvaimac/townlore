@@ -8,9 +8,12 @@ import { sourcesToText } from '@/lib/text';
 import { MarkdownField } from './MarkdownField';
 import { PhotoField } from './PhotoField';
 import { PinMap } from './PinMap';
+import { TagsField } from './TagsField';
+import { GalleryField } from './GalleryField';
+import { VideoField } from './VideoField';
 import { PublishFields } from './PublishFields';
 
-export function PlaceForm({ community, categories, neighborhoods, place }: { community: Community; categories: Category[]; neighborhoods: Neighborhood[]; place: Place | null }) {
+export function PlaceForm({ community, categories, neighborhoods, place, tagSuggestions = [] }: { community: Community; categories: Category[]; neighborhoods: Neighborhood[]; place: Place | null; tagSuggestions?: string[] }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -48,6 +51,9 @@ export function PlaceForm({ community, categories, neighborhoods, place }: { com
           <textarea id="summary" name="summary" rows={3} defaultValue={place?.summary || ''} className="field font-serif text-base" maxLength={600} data-testid="place-summary" />
         </div>
         <MarkdownField name="body" defaultValue={place?.body} communityId={community.id} label="Full story (optional)" rows={12} />
+        <TagsField value={place?.tags || []} suggestions={tagSuggestions} />
+        <GalleryField communityId={community.id} value={place?.gallery || []} />
+        <VideoField communityId={community.id} value={place?.videos || []} />
         <div>
           <label className="label" htmlFor="sources">Sources, one per line (Label | https://link)</label>
           <textarea id="sources" name="sources" rows={3} defaultValue={sourcesToText(place?.sources)} className="field text-sm" placeholder="Fairhaven Historical Commission survey | https://…" />

@@ -6,7 +6,12 @@ import LocatorMap from '@/components/LocatorMap';
 import { Sources } from '@/components/Sources';
 import { Icon } from '@/components/Icon';
 import { createPublicClient } from '@/lib/supabase/server';
-import { getCommunity, getPlace } from '@/lib/data';
+import { getComments, getCommunity, getPlace } from '@/lib/data';
+import { ShareBar } from '@/components/public/ShareBar';
+import { Gallery, Videos } from '@/components/public/Media';
+import { Tags } from '@/components/public/Tags';
+import { Comments } from '@/components/public/Comments';
+import { streetViewUrl } from '@/lib/streetview';
 import { renderMarkdown } from '@/lib/markdown';
 import { formatDate } from '@/lib/text';
 import { SITE_URL } from '@/lib/site';
@@ -30,15 +35,17 @@ export default async function PlacePage({ params }: { params: { community: strin
   const p = await getPlace(c.id, params.slug);
   if (!p || p.lat == null) notFound();
   const sb = createPublicClient();
-  const [{ data: cat }, { data: nb }, { data: links }] = await Promise.all([
+  const [{ data: cat }, { data: nb }, { data: links }, comments] = await Promise.all([
     p.category_id ? sb.from('categories').select('name,icon,color').eq('id', p.category_id).maybeSingle() : Promise.resolve({ data: null }),
     p.neighborhood_id ? sb.from('neighborhoods').select('name').eq('id', p.neighborhood_id).maybeSingle() : Promise.resolve({ data: null }),
     sb.from('story_places').select('stories(slug,title,summary,status)').eq('place_id', p.id),
+    getComments({ place_id: p.id }),
   ]);
+  const url = `${SITE_URL}/${c.slug}/places/${p.slug}`;
   const stories = ((links || []) as unknown as { stories: { slug: string; title: string; summary: string | null } | null }[]).map((l) => l.stories).filter(Boolean) as { slug: string; title: string; summary: string | null }[];
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'TouristAttraction', name: p.name, description: p.summary,
-    url: `${SITE_URL}/${c.slug}/places/${p.slug}`, image: p.featured_image_url || undefined,
+    url, keywords: p.tags?.join(', ') || undefined, image: p.featured_image_url || undefined,
     geo: { '@type': 'GeoCoordinates', latitude: p.lat, longitude: p.lng },
     address: p.address ? { '@type': 'PostalAddress', streetAddress: p.address, addressLocality: c.name, addressRegion: c.state } : undefined,
   };
@@ -63,10 +70,15 @@ export default async function PlacePage({ params }: { params: { community: strin
         )}
         {p.summary && <p className="mt-8 font-serif text-xl leading-relaxed text-ink">{p.summary}</p>}
         {p.body && <div className="prose-tl mt-6" dangerouslySetInnerHTML={{ __html: renderMarkdown(p.body) }} />}
+        <Tags community={c.slug} tags={p.tags} />
         <div className="mt-8 flex flex-wrap gap-2">
           <a className="btn-primary" href={`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`} target="_blank" rel="noopener noreferrer">Directions</a>
-          <Link className="btn-ghost" href={`/${c.slug}?place=${p.slug}`}>See it on the map</Link>
+          <a className="btn-ghost" href={streetViewUrl(p.lat!, p.lng!)} target="_blank" rel="noopener noreferrer" data-testid="street-view">Street View</a>
+          <Link className="btn-ghost" href={`/${c.slug}?place=${p.slug}&z=18`}>See it on the map</Link>
         </div>
+        <div className="mt-6"><ShareBar url={url} title={`${p.name}, ${c.name}`} text={p.summary} image={p.featured_image_url} /></div>
+        <Gallery items={p.gallery || []} alt={p.name} />
+        <Videos items={p.videos || []} />
         <div className="mt-8"><LocatorMap points={[{ lng: p.lng!, lat: p.lat!, label: p.name }]} icon={cat?.icon} color={cat?.color} /></div>
         {stories.length > 0 && (
           <section className="mt-10">
@@ -77,6 +89,7 @@ export default async function PlacePage({ params }: { params: { community: strin
           </section>
         )}
         <Sources sources={p.sources} />
+        <Comments target={{ place_id: p.id }} comments={comments} curator={c.curator_name} />
       </main>
       <Footer presentedBy={c.presented_by} />
     </>

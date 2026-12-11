@@ -8,8 +8,11 @@ import { sourcesToText } from '@/lib/text';
 import { MarkdownField } from './MarkdownField';
 import { PhotoField } from './PhotoField';
 import { PublishFields } from './PublishFields';
+import { TagsField } from './TagsField';
+import { GalleryField } from './GalleryField';
+import { VideoField } from './VideoField';
 
-export function StoryForm({ community, story, places }: { community: Community; story: Story | null; places: { id: string; name: string }[] }) {
+export function StoryForm({ community, story, places, tagSuggestions = [] }: { community: Community; story: Story | null; places: { id: string; name: string }[]; tagSuggestions?: string[] }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -31,6 +34,9 @@ export function StoryForm({ community, story, places }: { community: Community; 
         <input name="subtitle" defaultValue={story?.subtitle || ''} placeholder="Subtitle" aria-label="Subtitle" className="w-full border-0 bg-transparent font-serif text-xl italic text-muted outline-none" />
         <div><label className="label" htmlFor="summary">Short summary</label><textarea id="summary" name="summary" rows={2} defaultValue={story?.summary || ''} className="field" maxLength={400} /></div>
         <MarkdownField name="body" defaultValue={story?.body} communityId={community.id} rows={22} />
+        <TagsField value={story?.tags || []} suggestions={tagSuggestions} />
+        <GalleryField communityId={community.id} value={story?.gallery || []} />
+        <VideoField communityId={community.id} value={story?.videos || []} />
         <div><label className="label" htmlFor="sources">Sources and citations, one per line (Label | https://link)</label><textarea id="sources" name="sources" rows={4} defaultValue={sourcesToText(story?.sources)} className="field text-sm" /></div>
       </div>
       <aside className="space-y-5">

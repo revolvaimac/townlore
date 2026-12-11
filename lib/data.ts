@@ -1,8 +1,8 @@
 import { createPublicClient } from './supabase/server';
 import type { Category, Community, Neighborhood, Place, Story } from './types';
 
-const PLACE_COLS = 'id,community_id,slug,name,category_id,neighborhood_id,lat,lng,coord_source,address,show_address,summary,body,featured_image_url,image_credit,author_name,sources,status,published_at,updated_at';
-const STORY_COLS = 'id,community_id,slug,title,subtitle,summary,body,featured_image_url,image_credit,author_name,historical_dates,sources,seo_title,seo_description,status,published_at,is_featured,updated_at,story_places(place_id)';
+const PLACE_COLS = 'id,community_id,slug,name,category_id,neighborhood_id,lat,lng,coord_source,address,show_address,summary,body,featured_image_url,image_credit,author_name,sources,status,published_at,updated_at,tags,gallery,videos';
+const STORY_COLS = 'id,community_id,slug,title,subtitle,summary,body,featured_image_url,image_credit,author_name,historical_dates,sources,seo_title,seo_description,status,published_at,is_featured,updated_at,tags,gallery,videos,story_places(place_id)';
 
 export async function getCommunities() {
   const sb = createPublicClient();
@@ -45,4 +45,12 @@ export async function getStory(communityId: string, slug: string) {
   const sb = createPublicClient();
   const { data } = await sb.from('stories').select(STORY_COLS).eq('community_id', communityId).eq('slug', slug).maybeSingle();
   return data as unknown as Story | null;
+}
+
+export async function getComments(target: { place_id?: string; story_id?: string }) {
+  const sb = createPublicClient();
+  let q = sb.from('comments').select('id,author_name,body,created_at').eq('status', 'approved').order('created_at', { ascending: true }).limit(200);
+  q = target.place_id ? q.eq('place_id', target.place_id) : q.eq('story_id', target.story_id!);
+  const { data } = await q;
+  return (data || []) as { id: string; author_name: string; body: string; created_at: string }[];
 }

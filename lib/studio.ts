@@ -2,6 +2,14 @@ import { notFound, redirect } from 'next/navigation';
 import { createClient } from './supabase/server';
 import type { Category, Community, Neighborhood } from './types';
 
+export async function communityTags(sb: ReturnType<typeof createClient>, communityId: string) {
+  const [{ data: a }, { data: b }] = await Promise.all([
+    sb.from('places').select('tags').eq('community_id', communityId),
+    sb.from('stories').select('tags').eq('community_id', communityId),
+  ]);
+  return Array.from(new Set([...(a || []), ...(b || [])].flatMap((r: { tags: string[] | null }) => r.tags || []))).sort();
+}
+
 export async function loadStudio(slug: string) {
   const sb = createClient();
   const { data: { user } } = await sb.auth.getUser();

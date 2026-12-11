@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { markerSvg } from '@/lib/icons';
+import { streetViewUrl } from '@/lib/streetview';
+import { ShareBar } from '@/components/public/ShareBar';
 import { MAP_ATTRIBUTION, MAP_STYLE } from '@/lib/site';
 import type { Category, Community, Neighborhood, Place, Story } from '@/lib/types';
 
@@ -16,6 +18,8 @@ type Props = {
   places: Place[];
   stories: Story[];
   initialPlace?: string | null;
+  initialQuery?: string | null;
+  initialZoom?: number | null;
 };
 
 type Sheet = 'peek' | 'half' | 'full';
@@ -39,9 +43,10 @@ function bboxOf(geom: GeoJSON.Geometry): [[number, number], [number, number]] | 
   return w <= e ? [[w, s], [e, n]] : null;
 }
 
-export default function Explore({ community, categories, neighborhoods, places, stories, initialPlace }: Props) {
+export default function Explore({ community, categories, neighborhoods, places, stories, initialPlace, initialQuery, initialZoom }: Props) {
   const mapEl = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
+  const initialZoomUsed = useRef(false);
   const homeBounds = useRef<[[number, number], [number, number]] | null>(null);
   const userMarker = useRef<maplibregl.Marker | null>(null);
 
@@ -49,12 +54,13 @@ export default function Explore({ community, categories, neighborhoods, places, 
   const [active, setActive] = useState<Set<string>>(new Set());
   const [selectedSlug, setSelectedSlug] = useState<string | null>(initialPlace || null);
   const [selectedNb, setSelectedNb] = useState<string | null>(null);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery || '');
   const [view, setView] = useState<'map' | 'list'>('map');
   const [sheet, setSheet] = useState<Sheet>(initialPlace ? 'half' : 'peek');
   const [me, setMe] = useState<[number, number] | null>(null);
   const [locError, setLocError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [origin, setOrigin] = useState('');
+  useEffect(() => setOrigin(window.location.origin), []);
 
   const catById = useMemo(() => Object.fromEntries(categories.map((c) => [c.id, c])), [categories]);
   const nbById = useMemo(() => Object.fromEntries(neighborhoods.map((n) => [n.id, n])), [neighborhoods]);
@@ -64,7 +70,7 @@ export default function Explore({ community, categories, neighborhoods, places, 
     const q = query.trim().toLowerCase();
     let list = places.filter((p) => (active.size === 0 || (p.category_id && active.has(p.category_id)))
       && (!selectedNb || p.neighborhood_id === selectedNb)
-      && (!q || p.name.toLowerCase().includes(q) || (p.address || '').toLowerCase().includes(q) || (p.summary || '').toLowerCase().includes(q)));
+      && (!q || p.name.toLowerCase().includes(q) || (p.address || '').toLowerCase().includes(q) || (p.summary || '').toLowerCase().includes(q) || (p.tags || []).some((tg) => tg.includes(q.replace(/^#/, '')))));
     if (me) list = [...list].sort((a, b) => distanceKm(me, [a.lng!, a.lat!]) - distanceKm(me, [b.lng!, b.lat!]));
     return list;
   }, [places, active, selectedNb, query, me]);
@@ -83,8 +89,10 @@ export default function Explore({ community, categories, neighborhoods, places, 
     const url = new URL(window.location.href);
     if (selectedSlug) url.searchParams.set('place', selectedSlug); else url.searchParams.delete('place');
     if (active.size) url.searchParams.set('c', [...active].map((id) => catById[id]?.slug).filter(Boolean).join(',')); else url.searchParams.delete('c');
+    if (query.trim()) url.searchParams.set('q', query.trim()); else url.searchParams.delete('q');
+    if (initialZoomUsed.current) url.searchParams.delete('z');
     window.history.replaceState(null, '', url.toString());
-  }, [selectedSlug, active, catById]);
+  }, [selectedSlug, active, catById, query]);
 
   useEffect(() => {
     const c = new URL(window.location.href).searchParams.get('c');
@@ -103,6 +111,7 @@ export default function Explore({ community, categories, neighborhoods, places, 
       center: [community.center_lng, community.center_lat],
       zoom: community.default_zoom,
       maxBounds: community.max_bounds || undefined,
+      maxZoom: 19.5,
       attributionControl: false,
       cooperativeGestures: false,
     });
@@ -211,7 +220,8 @@ export default function Explore({ community, categories, neighborhoods, places, 
   useEffect(() => {
     const map = mapRef.current; if (!map || !ready || !selected) return;
     const desktop = window.matchMedia('(min-width: 1024px)').matches;
-    map.easeTo({ center: [selected.lng!, selected.lat!], zoom: Math.max(map.getZoom(), 15), padding: desktop ? { top: 0, bottom: 0, left: 0, right: 0 } : { top: 0, bottom: window.innerHeight * 0.45, left: 0, right: 0 }, duration: 700 });
+    map.easeTo({ center: [selected.lng!, selected.lat!], zoom: Math.max(map.getZoom(), initialZoomUsed.current ? 15 : Math.min(initialZoom || 15, 19)), padding: desktop ? { top: 0, bottom: 0, left: 0, right: 0 } : { top: 0, bottom: window.innerHeight * 0.45, left: 0, right: 0 }, duration: 700 });
+    initialZoomUsed.current = true;
   }, [selected, ready]);
 
   // ---- Actions ---------------------------------------------------------------------------------
@@ -240,11 +250,8 @@ export default function Explore({ community, categories, neighborhoods, places, 
     }, () => setLocError('We could not get your location. Check your browser permission.'), { enableHighAccuracy: true, timeout: 10000 });
   };
 
-  const share = async (p: Place) => {
-    const url = `${window.location.origin}/${community.slug}/places/${p.slug}`;
-    if (navigator.share) { try { await navigator.share({ title: p.name, url }); return; } catch { /* cancelled */ } }
-    await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1800);
-  };
+  const streetLevel = (p: Place) => mapRef.current?.flyTo({ center: [p.lng!, p.lat!], zoom: 18.5, duration: 1200 });
+
 
   const directions = (p: Place) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
   const featured = stories.find((s) => s.is_featured) || stories[0];
@@ -337,8 +344,14 @@ export default function Explore({ community, categories, neighborhoods, places, 
         <div className="mt-4 flex flex-wrap gap-2">
           <Link href={`/${community.slug}/places/${selected.slug}`} className="btn-primary">Read the story</Link>
           <a href={directions(selected)} target="_blank" rel="noopener noreferrer" className="btn-ghost">Directions</a>
-          <button onClick={() => share(selected)} className="btn-ghost">{copied ? 'Link copied' : 'Share'}</button>
+          <a href={streetViewUrl(selected.lat!, selected.lng!)} target="_blank" rel="noopener noreferrer" className="btn-ghost" data-testid="street-view">Street View</a>
+          <button onClick={() => streetLevel(selected)} className="btn-ghost" data-testid="street-level">Zoom to street</button>
         </div>
+        {(selected.gallery?.length || selected.videos?.length) ? (
+          <p className="mt-3 text-sm text-muted">{[selected.gallery?.length ? `${selected.gallery.length} photo${selected.gallery.length > 1 ? 's' : ''}` : '', selected.videos?.length ? `${selected.videos.length} video${selected.videos.length > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')} on the full page</p>
+        ) : null}
+        {selected.tags?.length ? <ul className="mt-3 flex flex-wrap gap-1.5">{selected.tags.map((tg) => <li key={tg}><button type="button" className="chip" onClick={() => { setSelectedSlug(null); setQuery(tg); }}>#{tg}</button></li>)}</ul> : null}
+        {origin && <div className="mt-4"><ShareBar compact url={`${origin}/${community.slug}/places/${selected.slug}`} title={`${selected.name}, ${community.name}`} text={selected.summary} image={selected.featured_image_url} /></div>}
         {placeStories.length > 0 && (
           <div className="mt-6">
             <h3 className="mb-2 font-serif text-lg">Stories about this place</h3>

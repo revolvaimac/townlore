@@ -17,13 +17,13 @@ export async function generateMetadata({ params }: { params: { community: string
   };
 }
 
-export default async function CommunityPage({ params, searchParams }: { params: { community: string }; searchParams: { place?: string } }) {
+export default async function CommunityPage({ params, searchParams }: { params: { community: string }; searchParams: { place?: string; q?: string; z?: string } }) {
   const atlas = await getAtlas(params.community);
   if (!atlas || !atlas.community.is_published) notFound();
   return (
     <>
       <Masthead community={atlas.community} active="explore" />
-      <Explore {...atlas} initialPlace={searchParams.place || null} />
+      <Explore {...atlas} initialPlace={searchParams.place || null} initialQuery={searchParams.q || null} initialZoom={searchParams.z ? Number(searchParams.z) || null : null} />
     </>
   );
 }

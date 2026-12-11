@@ -5,7 +5,11 @@ import { Footer, Masthead } from '@/components/Masthead';
 import LocatorMap from '@/components/LocatorMap';
 import { Sources } from '@/components/Sources';
 import { createPublicClient } from '@/lib/supabase/server';
-import { getCommunity, getStory } from '@/lib/data';
+import { getComments, getCommunity, getStory } from '@/lib/data';
+import { ShareBar } from '@/components/public/ShareBar';
+import { Gallery, Videos } from '@/components/public/Media';
+import { Tags } from '@/components/public/Tags';
+import { Comments } from '@/components/public/Comments';
 import { renderMarkdown } from '@/lib/markdown';
 import { formatDate } from '@/lib/text';
 import { SITE_URL } from '@/lib/site';
@@ -33,7 +37,9 @@ export default async function StoryPage({ params }: { params: { community: strin
     ? await createPublicClient().from('places').select('slug,name,lat,lng').in('id', ids)
     : { data: [] as { slug: string; name: string; lat: number; lng: number }[] };
   const pts = (places || []).filter((p) => p.lat != null);
-  const jsonLd = { '@context': 'https://schema.org', '@type': 'Article', headline: s.title, description: s.summary, datePublished: s.published_at, dateModified: s.updated_at, author: { '@type': 'Person', name: s.author_name || c.curator_name }, url: `${SITE_URL}/${c.slug}/stories/${s.slug}`, image: s.featured_image_url || undefined };
+  const comments = await getComments({ story_id: s.id });
+  const url = `${SITE_URL}/${c.slug}/stories/${s.slug}`;
+  const jsonLd = { '@context': 'https://schema.org', '@type': 'Article', headline: s.title, description: s.summary, datePublished: s.published_at, dateModified: s.updated_at, author: { '@type': 'Person', name: s.author_name || c.curator_name }, url, keywords: s.tags?.join(', ') || undefined, image: s.featured_image_url || undefined };
   return (
     <>
       <Masthead community={c} active="stories" />
@@ -52,6 +58,10 @@ export default async function StoryPage({ params }: { params: { community: strin
           </figure>
         )}
         <div className="prose-tl mt-8" dangerouslySetInnerHTML={{ __html: renderMarkdown(s.body) }} />
+        <Tags community={c.slug} tags={s.tags} />
+        <div className="mt-8"><ShareBar url={url} title={s.title} text={s.summary} image={s.featured_image_url} /></div>
+        <Gallery items={s.gallery || []} alt={s.title} />
+        <Videos items={s.videos || []} />
         {pts.length > 0 && (
           <section className="mt-10">
             <h2 className="mb-3 font-serif text-2xl">Places in this story</h2>
@@ -60,6 +70,7 @@ export default async function StoryPage({ params }: { params: { community: strin
           </section>
         )}
         <Sources sources={s.sources} />
+        <Comments target={{ story_id: s.id }} comments={comments} curator={c.curator_name} />
       </main>
       <Footer presentedBy={c.presented_by} />
     </>

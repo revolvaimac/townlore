@@ -25,6 +25,19 @@ function refresh(slug: string) {
 }
 
 const s = (f: FormData, k: string) => { const v = f.get(k); return typeof v === 'string' && v.trim() ? v.trim() : null; };
+const tagsOf = (f: FormData) => Array.from(new Set(f.getAll('tags').map((x) => String(x).toLowerCase().replace(/^#+/, '').replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-').slice(0, 40)).filter(Boolean))).slice(0, 15);
+function mediaOf(f: FormData, k: string) {
+  try {
+    const arr = JSON.parse(String(f.get(k) || '[]'));
+    if (!Array.isArray(arr)) return [];
+    return arr.filter((m) => m && typeof m.url === 'string' && /^https:\/\//.test(m.url)).slice(0, 40).map((m) => ({
+      url: m.url as string,
+      ...(m.caption ? { caption: String(m.caption).slice(0, 300) } : {}),
+      ...(m.credit ? { credit: String(m.credit).slice(0, 120) } : {}),
+      ...(m.mime ? { mime: String(m.mime).slice(0, 40) } : {}),
+    }));
+  } catch { return []; }
+}
 const n = (f: FormData, k: string) => { const v = s(f, k); return v == null ? null : Number(v); };
 
 function statusFields(f: FormData) {
@@ -62,6 +75,7 @@ export async function savePlace(communitySlug: string, id: string | null, f: For
       summary: s(f, 'summary'), body: s(f, 'body'),
       featured_image_url: s(f, 'featured_image_url'), image_credit: s(f, 'image_credit'),
       author_name: s(f, 'author_name'), sources: parseSources(s(f, 'sources') || ''), status, published_at,
+      tags: tagsOf(f), gallery: mediaOf(f, 'gallery'), videos: mediaOf(f, 'videos'),
     };
     const q = id ? sb.from('places').update(row).eq('id', id).select('id').single()
       : sb.from('places').insert({ ...row, created_by: user.id }).select('id').single();
@@ -85,6 +99,7 @@ export async function saveStory(communitySlug: string, id: string | null, f: For
       author_name: s(f, 'author_name'), historical_dates: s(f, 'historical_dates'),
       sources: parseSources(s(f, 'sources') || ''), seo_title: s(f, 'seo_title'), seo_description: s(f, 'seo_description'),
       is_featured: f.get('is_featured') === 'on', status, published_at,
+      tags: tagsOf(f), gallery: mediaOf(f, 'gallery'), videos: mediaOf(f, 'videos'),
     };
     const q = id ? sb.from('stories').update(row).eq('id', id).select('id').single()
       : sb.from('stories').insert({ ...row, created_by: user.id }).select('id').single();
@@ -102,7 +117,7 @@ export async function saveStory(communitySlug: string, id: string | null, f: For
   } catch (e) { return { ok: false, error: (e as Error).message }; }
 }
 
-export async function deleteItem(communitySlug: string, table: 'places' | 'stories' | 'notes' | 'categories' | 'neighborhoods', id: string): Promise<Result> {
+export async function deleteItem(communitySlug: string, table: 'places' | 'stories' | 'notes' | 'categories' | 'neighborhoods' | 'comments', id: string): Promise<Result> {
   try {
     const { sb, c } = await ctx(communitySlug);
     const { error } = await sb.from(table).delete().eq('id', id).eq('community_id', c.id);
@@ -172,4 +187,14 @@ export async function saveSettings(communitySlug: string, f: FormData): Promise<
 export async function signOut() {
   await createClient().auth.signOut();
   redirect('/studio/login');
+}
+
+export async function moderateComment(communitySlug: string, id: string, status: 'approved' | 'rejected' | 'pending'): Promise<Result> {
+  try {
+    const { sb, c } = await ctx(communitySlug);
+    const { error } = await sb.from('comments').update({ status }).eq('id', id).eq('community_id', c.id);
+    if (error) return { ok: false, error: error.message };
+    refresh(c.slug);
+    return { ok: true };
+  } catch (e) { return { ok: false, error: (e as Error).message }; }
 }
