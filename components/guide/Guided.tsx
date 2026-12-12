@@ -24,6 +24,7 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
   const map = useRef<maplibregl.Map | null>(null);
   const markers = useRef<HTMLDivElement[]>([]);
   const [step, setStep] = useState(Math.max(0, Math.min(initialStep, chapters.length + 1)));
+  const stepRef = useRef(step); stepRef.current = step;
   const [playing, setPlaying] = useState(false);
   const [captions, setCaptions] = useState(true);
   const [caption, setCaption] = useState('');
@@ -79,18 +80,27 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
 
   const go = useCallback((n: number) => setStep(Math.max(0, Math.min(end, n))), [end]);
 
-  // Narration: play the recorded clip for this step; captions follow the sentence being read; advance when done.
+  // Narration: one audio element for the whole tour. It is first played inside the tap (Start or Play), which
+  // unlocks it on iPhone/Safari and Android; later stops reuse the same element so they can start on their own.
+  const primed = useRef<number | null>(null);
+  const srcFor = (n: number) => (n >= 1 && n <= chapters.length ? chapters[n - 1].audio : null) || null;
+  const prime = (n: number) => {
+    const a = audio.current ?? (audio.current = new Audio());
+    const src = srcFor(n);
+    if (!src) return;
+    a.src = src; primed.current = n;
+    a.play().catch(() => { primed.current = null; });
+  };
   useEffect(() => {
     if (!canSpeak) return;
-    audio.current?.pause();
+    const a = audio.current ?? (audio.current = new Audio());
     setCaption('');
-    if (!playing) return;
-    const src = ch ? ch.audio : step === 0 ? intro.audio : null;
-    const text = ch ? ch.narration || `${ch.name}. ${ch.text}` : intro.narration || '';
-    if (!src) { if (step < end) { const t = setTimeout(() => go(step + 1), 4000); return () => clearTimeout(t); } setPlaying(false); return; }
+    if (!playing) { a.pause(); return; }
+    const src = srcFor(step);
+    const text = ch ? ch.narration || `${ch.name}. ${ch.text}` : '';
+    if (!src) { a.pause(); if (step >= 1 && step < end) { const t = setTimeout(() => go(step + 1), 4000); return () => clearTimeout(t); } if (step >= end) setPlaying(false); return; }
     const parts = sentences(text);
     const total = parts.reduce((n, x) => n + x.length, 0) || 1;
-    const a = new Audio(src); a.preload = 'auto'; audio.current = a;
     let cancelled = false;
     a.ontimeupdate = () => {
       if (!a.duration) return;
@@ -99,8 +109,10 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
     };
     a.onended = () => { setCaption(''); if (!cancelled && playingRef.current) setTimeout(() => { if (!cancelled && playingRef.current) go(step + 1); }, 1200); };
     a.onerror = () => { setCaption(''); };
-    const t = setTimeout(() => { a.play().catch(() => setPlaying(false)); }, ch ? 1600 : 200); // let the camera move first
-    return () => { cancelled = true; clearTimeout(t); a.pause(); a.src = ''; };
+    let t: ReturnType<typeof setTimeout> | undefined;
+    if (primed.current === step) primed.current = null; // already started inside the tap
+    else { a.pause(); a.src = src; t = setTimeout(() => { if (!cancelled) a.play().catch(() => setPlaying(false)); }, 1400); } // let the camera move first
+    return () => { cancelled = true; if (t) clearTimeout(t); a.pause(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, playing, canSpeak]);
 
@@ -111,7 +123,7 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
       if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
       if (e.key === 'ArrowRight') go(step + 1);
       if (e.key === 'ArrowLeft') go(step - 1);
-      if (e.key === ' ') { e.preventDefault(); setPlaying((p) => !p); }
+      if (e.key === ' ') { e.preventDefault(); if (!playingRef.current) prime(stepRef.current); setPlaying((p) => !p); }
     };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   }, [step, go]);
@@ -171,7 +183,7 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
               <p className="mt-4 text-xs text-white/70">{chapters.length} stops{canSpeak ? ` · about ${Math.max(2, Math.round(chapters.length * 0.75))} minutes with narration` : ''}</p>
             </div>
             <div className="mt-6 flex flex-col items-center gap-3">
-              <button onClick={() => { go(1); setPlaying(canSpeak); }} className="rounded-full bg-[#F4E9D8] px-14 py-3.5 text-sm font-semibold uppercase tracking-[0.25em] text-ink shadow-lg hover:bg-white" data-testid="guide-start">Start</button>
+              <button onClick={() => { if (canSpeak) prime(1); go(1); setPlaying(canSpeak); }} className="rounded-full bg-[#F4E9D8] px-14 py-3.5 text-sm font-semibold uppercase tracking-[0.25em] text-ink shadow-lg hover:bg-white" data-testid="guide-start">Start</button>
               {canSpeak && <button onClick={() => go(1)} className="text-sm text-white/85 underline-offset-2 hover:underline" data-testid="guide-start-silent">Start without narration</button>}
             </div>
             {intro.credit && <p className="mt-6 text-[10px] text-white/60">Cover photo: {intro.credit.replace(/^Photo:\s*/, '')}</p>}
@@ -235,7 +247,7 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
         <div className="absolute bottom-[calc(62vh+8px)] left-1/2 z-30 -translate-x-1/2 sm:bottom-5" data-testid="guide-controls">
           <div className="flex items-center gap-1 rounded-full bg-black/65 p-1.5 text-white shadow-lg backdrop-blur">
             <button onClick={() => go(step - 1)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/15" aria-label="Previous chapter" data-testid="guide-prev">⏮</button>
-            {canSpeak && <button onClick={() => setPlaying((p) => !p)} className="grid h-10 w-10 place-items-center rounded-full bg-white/15 hover:bg-white/25" aria-label={playing ? 'Pause narration' : 'Play narration'} data-testid="guide-play">{playing ? '❚❚' : '▶'}</button>}
+            {canSpeak && <button onClick={() => { if (!playing) prime(step); setPlaying((p) => !p); }} className="grid h-10 w-10 place-items-center rounded-full bg-white/15 hover:bg-white/25" aria-label={playing ? 'Pause narration' : 'Play narration'} data-testid="guide-play">{playing ? '❚❚' : '▶'}</button>}
             <button onClick={() => go(step + 1)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/15" aria-label="Next chapter" data-testid="guide-next">⏭</button>
             {canSpeak && <button onClick={() => setCaptions((c) => !c)} className={`grid h-10 w-10 place-items-center rounded-full text-[11px] font-bold hover:bg-white/15 ${captions ? '' : 'opacity-50'}`} aria-pressed={captions} aria-label="Captions">CC</button>}
           </div>

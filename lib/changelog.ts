@@ -1,9 +1,17 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
-export const APP_VERSION = '0.6.2';
+export const APP_VERSION = '0.6.3';
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.6.3',
+    date: 'December 11, 2026',
+    shipped: [
+      'Narration now starts the moment you tap Start or Play, which phones (iPhone Safari especially) require before they will play sound. The same player carries on from stop to stop.',
+      'Why Denis heard no sound: 0.6.1 had the old computer voices switched off and George’s recordings only arrived in 0.6.2.',
+    ],
+  },
   {
     version: '0.6.2',
     date: 'December 11, 2026',
