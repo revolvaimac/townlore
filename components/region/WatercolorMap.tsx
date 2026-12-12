@@ -202,7 +202,7 @@ export function WatercolorMap({ towns }: { towns: ExplorerTown[] }) {
                   <li key={t.name}><button type="button" onClick={() => choose(t.name, true)} onMouseEnter={() => setHover(t.name)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(t.name)} onBlur={() => setHover(null)}
                     aria-label={`${t.name}, open now: ${t.live!.places.length} places${t.live!.steward ? `, guide ${t.live!.steward.name}` : ''}. Show its card.`}
                     className="group flex w-full items-center gap-3 rounded-xl border border-line bg-white p-3 text-left hover:border-harbor" data-testid="wc-town-btn" data-live="1">
-                    {t.live!.cover ? <img src={t.live!.cover} alt="" className="h-12 w-12 rounded-lg object-cover" /> : <span className="h-12 w-12 rounded-lg bg-sand" />}
+                    {t.live!.cover ? <img src={t.live!.cover} alt={`Photo of ${t.name}`} className="h-12 w-12 rounded-lg object-cover" /> : <span className="h-12 w-12 rounded-lg bg-sand" />}
                     <span className="flex-1"><span className="block font-serif text-xl text-ink group-hover:text-harbor">{t.name}</span><span className="text-xs text-muted">{t.live!.places.length} places{t.live!.steward ? ` · guide ${t.live!.steward.name}` : ''}</span></span>
                     <span className="text-harbor" aria-hidden="true">→</span>
                   </button>
@@ -257,7 +257,7 @@ export function WatercolorMap({ towns }: { towns: ExplorerTown[] }) {
                   <ul className="mt-2 divide-y divide-line rounded-xl border border-line bg-white">
                     {live.places.map((p) => (
                       <li key={p.id}><Link href={`/${live.slug}/places/${p.slug}`} className="flex items-center gap-3 p-2.5 hover:bg-sand/50" data-testid="wc-place">
-                        {p.image ? <img src={p.image} alt="" className="h-10 w-10 rounded-md object-cover" /> : <span className="h-10 w-10 rounded-md bg-sand" />}
+                        {p.image ? <img src={p.image} alt={p.alt || p.name} className="h-10 w-10 rounded-md object-cover" /> : <span className="h-10 w-10 rounded-md bg-sand" />}
                         <span className="min-w-0 flex-1"><span className="block truncate font-medium text-ink">{p.name}</span>{p.cat && <span className="text-xs text-muted">{p.cat}</span>}</span>
                       </Link></li>
                     ))}

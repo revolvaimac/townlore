@@ -1,10 +1,15 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
-export const APP_VERSION = '0.8.1';
+export const APP_VERSION = '0.8.2';
 /** Date entries in America/New_York (Denis's time), not UTC. */
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.8.2',
+    date: 'December 11, 2026',
+    shipped: ['Home map: the town and place photos in the side panel now have descriptions for screen readers.'],
+  },
   {
     version: '0.8.1',
     date: 'December 11, 2026',
