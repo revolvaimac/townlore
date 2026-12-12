@@ -1,12 +1,13 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
 export const APP_VERSION = '0.7.1';
+/** Date entries in America/New_York (Denis's time), not UTC. */
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
   {
     version: '0.7.1',
-    date: 'December 12, 2026',
+    date: 'December 11, 2026',
     shipped: [
       'Tour: the photo credit no longer sits on top of the “Narrated by George” line at the bottom right.',
     ],
