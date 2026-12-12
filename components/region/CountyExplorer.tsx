@@ -129,7 +129,7 @@ export function CountyExplorer({ towns }: { towns: ExplorerTown[] }) {
   return (
     <section className="relative grid border-b border-line bg-ivory lg:h-[calc(100dvh-3.5rem)] lg:grid-cols-[420px_1fr]" data-testid="county-explorer">
       <div className="relative order-1 h-[58dvh] lg:order-2 lg:h-full">
-        <div ref={el} className="absolute inset-0" aria-label={`Map of ${REGION.name}, ${REGION.state}`} data-testid="county-map" />
+        <div className="absolute inset-0"><div ref={el} className="h-full w-full" aria-label={`Map of ${REGION.name}, ${REGION.state}`} data-testid="county-map" /></div>
         {sel && <button type="button" onClick={() => setSel(null)} className="absolute left-3 top-3 z-10 rounded-full bg-paper/95 px-3 py-1.5 text-sm text-ink shadow hover:bg-white" data-testid="county-back">← All of {REGION.name}</button>}
         <div className="pointer-events-none absolute bottom-3 left-3 z-10 hidden rounded-full bg-paper/90 px-3 py-1 text-xs text-muted shadow sm:block">
           <span className="mr-3 inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-harbor" />Open on townlore</span>

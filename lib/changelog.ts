@@ -15,7 +15,7 @@ export const RELEASES: Release[] = [
       'The tour’s cover photo now has a text description for screen readers.',
     ],
     notYet: [
-      'ElevenLabs narration: waiting on the API key being added to Vercel as ELEVENLABS_API_KEY. After that, voice samples go to Denis to pick from.',
+      'ElevenLabs narration: two stock British male voices (George and Daniel) are ready to compare at /voices. The full tour gets recorded once Denis picks one.',
       'The guided tour redesign (photo-first stage, bottom control bar, stop picker with photo cards) is the next release.',
       'Studio tour-builder ideas from the editor shot (a strip of stops to reorder, star a cover, Play to preview) are not built yet.',
     ],
