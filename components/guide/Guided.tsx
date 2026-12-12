@@ -13,6 +13,14 @@ export type Chapter = {
 export type GuideIntro = { eyebrow: string; title: string; subtitle: string | null; text: string | null; image: string | null; credit: string | null;
   guide?: { name: string; title: string; photo: string | null; href: string } | null };
 
+// Calm British male narrator from the device's own voices, best first. Falls back to any British English voice, then any English.
+const PREFERRED = ['Google UK English Male', 'Microsoft Ryan', 'Microsoft Thomas', 'Microsoft George', 'Daniel', 'Arthur', 'Oliver', 'Malcolm', 'Rocko (English (United Kingdom))'];
+function pickVoice(): SpeechSynthesisVoice | null {
+  const all = window.speechSynthesis.getVoices();
+  for (const name of PREFERRED) { const v = all.find((x) => x.name.startsWith(name) && /en[-_]GB/i.test(x.lang)); if (v) return v; }
+  return all.find((x) => /en[-_]GB/i.test(x.lang) && /male|ryan|thomas|george|daniel|arthur|oliver/i.test(x.name)) || all.find((x) => /en[-_]GB/i.test(x.lang)) || all.find((x) => /^en/i.test(x.lang)) || null;
+}
+
 const sentences = (t: string) => (t.match(/[^.!?]+[.!?]+(?:["”’)]+)?|[^.!?]+$/g) || [t]).map((s) => s.trim()).filter(Boolean);
 
 /** Chaptered, narrated guided mode: the map flies stop to stop, with a photo, story and street level for each. */
@@ -30,7 +38,16 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
   const end = chapters.length + 1;
   const ch = step >= 1 && step <= chapters.length ? chapters[step - 1] : null;
 
-  useEffect(() => { setCanSpeak(typeof window !== 'undefined' && 'speechSynthesis' in window); }, []);
+  const voice = useRef<SpeechSynthesisVoice | null>(null);
+  const [voiceName, setVoiceName] = useState<string | null>(null);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    setCanSpeak(true);
+    const load = () => { voice.current = pickVoice(); setVoiceName(voice.current?.name || null); };
+    load();
+    window.speechSynthesis.addEventListener('voiceschanged', load);
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', load);
+  }, []);
 
   // Map
   useEffect(() => {
@@ -93,7 +110,8 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
         return;
       }
       const u = new SpeechSynthesisUtterance(parts[i]);
-      u.rate = 0.98; u.lang = 'en-US';
+      if (voice.current) { u.voice = voice.current; u.lang = voice.current.lang; } else u.lang = 'en-GB';
+      u.rate = 0.9; u.pitch = 0.92;
       setCaption(parts[i]);
       u.onend = () => { i++; next(); };
       u.onerror = () => { i++; next(); };
@@ -233,6 +251,7 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
             <button onClick={() => go(step + 1)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/15" aria-label="Next chapter" data-testid="guide-next">⏭</button>
             {canSpeak && <button onClick={() => setCaptions((c) => !c)} className={`grid h-10 w-10 place-items-center rounded-full text-[11px] font-bold hover:bg-white/15 ${captions ? '' : 'opacity-50'}`} aria-pressed={captions} aria-label="Captions">CC</button>}
           </div>
+          {canSpeak && <p className="mt-1 text-center text-[10px] text-white/70 drop-shadow" data-testid="guide-voice">Narration: computer voice{voiceName ? ` (${voiceName.replace(/\s*\(.*\)$/, '')})` : ''}</p>}
           <div className="mx-auto mt-1.5 h-1 w-40 overflow-hidden rounded-full bg-white/25"><div className="h-full bg-white transition-all" style={{ width: `${progress}%` }} /></div>
         </div>
       )}

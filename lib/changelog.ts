@@ -1,9 +1,20 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
-export const APP_VERSION = '0.5.2';
+export const APP_VERSION = '0.5.3';
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.5.3',
+    date: 'December 12, 2026',
+    shipped: [
+      'Howe Allen’s photo and bio, taken from his profile at revolv.me, are now on the Meet your guide page, the map’s opening panel and the tour’s opening screen. townlore serves its own copy of the photo.',
+      'Narration now picks a calm British English male voice from your device when it has one: Google UK English Male in Chrome, Daniel or Arthur on Apple devices, and Ryan, Thomas or George on Windows. A label under the controls says which voice is speaking.',
+    ],
+    notYet: [
+      'The voice depends on the device, so it isn’t identical everywhere. One recorded narrator voice for every device needs a text-to-speech account. That’s waiting on Denis’s choice.',
+    ],
+  },
   {
     version: '0.5.2',
     date: 'December 11, 2026',

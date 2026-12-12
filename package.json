@@ -1,13 +1,14 @@
 {
   "name": "townlore",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test tests/"
+    "test": "node --test tests/",
+    "prebuild": "node scripts/fetch-assets.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.5.2",
