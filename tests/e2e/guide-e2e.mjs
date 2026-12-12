@@ -29,6 +29,9 @@ for (const vp of [{ width: 1280, height: 820, label: 'desktop' }, { width: 390, 
     ok(`[${vp.label}] Next goes forward`, /\/guide\/\d+$/.test(p.url()));
     const cardBox = await p.getByTestId('guide-card').boundingBox(), barBox = await p.getByTestId('guide-controls').boundingBox();
     ok(`[${vp.label}] Story card sits above the control bar`, cardBox.y + cardBox.height <= barBox.y + 1, `card bottom ${Math.round(cardBox.y + cardBox.height)}, bar top ${Math.round(barBox.y)}`);
+    const boxes = await p.evaluate(() => ['guide-picker-btn', 'guide-modes', 'guide-next', 'guide-play'].map((id) => { const e = document.querySelector(`[data-testid=${id}]`); if (!e) return null; const r = e.getBoundingClientRect(); return [id, Math.round(r.left), Math.round(r.right), Math.round(r.top)]; }).filter(Boolean));
+    const fits = boxes.every(([, l, r]) => l >= 0 && r <= vp.width);
+    ok(`[${vp.label}] Controls fit on screen`, fits, JSON.stringify(boxes));
     ok(`[${vp.label}] Version pill on tour`, await p.getByTestId('version-pill').count() === 1);
     await p.screenshot({ path: `/tmp/guide-${vp.label}.png` });
   } catch (e) { ok(`[${vp.label}] run`, false, e.message.split('\n')[0]); }

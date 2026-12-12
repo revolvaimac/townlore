@@ -293,6 +293,15 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
         </div>
       )}
 
+      {/* View switch: in the bottom bar on wide screens, top right on phones */}
+      {ch && (
+        <div className="absolute right-2 top-14 z-50 flex items-center gap-0.5 rounded-full bg-[#141b21]/90 p-1 text-white shadow-lg backdrop-blur sm:bottom-3 sm:left-1/2 sm:right-auto sm:top-auto sm:-translate-x-1/2 sm:bg-white/5 sm:shadow-none" role="group" aria-label="View" data-testid="guide-modes">
+          <ModeBtn id="photo" label="Photo" icon="▣" />
+          <ModeBtn id="street" label="Street level" icon="◎" />
+          <ModeBtn id="map" label="Map" icon="⌖" />
+        </div>
+      )}
+
       {/* Bottom control bar */}
       {step > 0 && (
         <div className="absolute inset-x-0 bottom-0 z-40 flex h-16 items-center gap-2 border-t border-white/10 bg-[#141b21]/95 px-2 text-white backdrop-blur sm:px-3" data-testid="guide-controls">
@@ -302,11 +311,6 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
             <span className="min-w-0 truncate text-sm">{ch ? ch.name : 'The end'}</span>
             <span aria-hidden className={`text-xs transition ${picker ? 'rotate-180' : ''}`}>▾</span>
           </button>
-          {ch && <div className="mx-auto flex items-center gap-0.5 rounded-full bg-white/5 p-1" role="group" aria-label="View">
-            <ModeBtn id="photo" label="Photo" icon="▣" />
-            <ModeBtn id="street" label="Street level" icon="◎" />
-            <ModeBtn id="map" label="Map" icon="⌖" />
-          </div>}
           <div className="ml-auto flex items-center gap-0.5">
             <button onClick={() => go(step - 1)} className="hidden h-10 w-10 place-items-center rounded-full hover:bg-white/15 sm:grid" aria-label="Previous stop" data-testid="guide-prev">⏮</button>
             {canSpeak && <button onClick={() => { if (!playing) prime(step); setPlaying((p) => !p); }} className="flex h-10 items-center gap-1.5 rounded-full bg-[#2F8FD0] px-4 text-sm font-semibold hover:bg-[#3a9ee0]" aria-label={playing ? 'Pause narration' : 'Play narration'} data-testid="guide-play">{playing ? '❚❚' : '▶'}<span className="hidden sm:inline">{playing ? 'Pause' : 'Play'}</span></button>}

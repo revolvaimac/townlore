@@ -1,9 +1,21 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
-export const APP_VERSION = '0.6.3';
+export const APP_VERSION = '0.7.0';
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.7.0',
+    date: 'December 11, 2026',
+    shipped: [
+      'New guided tour layout, with ideas from the virtual-tour shot Denis sent. Each stop now fills the screen with its photo, slowly drifting. A story card sits to the side, and a dark control bar runs along the bottom.',
+      'The control bar has three views (Photo, Street level, Map), Play/Pause for George’s narration, previous and next, captions and full screen. Street level fills the whole screen so you can look around.',
+      'Tap the stop name at the bottom left to open a strip of photo cards for every stop. You can filter by kind of place, search, and see a count. The current stop is highlighted.',
+      'A "Next stop" button on the right shows the next place’s photo and its straight-line distance.',
+      'Left out from the shot: hotspots placed inside the photos. Pinning them correctly needs Howe to mark them, and guessed positions would mislead.',
+    ],
+    notYet: ['The side rail of numbered stops is gone; the stop picker replaces it.'],
+  },
   {
     version: '0.6.3',
     date: 'December 11, 2026',
