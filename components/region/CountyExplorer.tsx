@@ -25,6 +25,8 @@ export function CountyExplorer({ towns }: { towns: ExplorerTown[] }) {
   const [ready, setReady] = useState(false);
   const [sel, setSel] = useState<Dot | null>(null);
   const [hoverPlace, setHoverPlace] = useState<string | null>(null);
+  const deepLink = useRef<string | null | undefined>(undefined);
+  if (deepLink.current === undefined && typeof window !== 'undefined') deepLink.current = new URLSearchParams(window.location.search).get('town');
 
   const dots: Dot[] = useMemo(() => REGION_TOWNS.map((t) => {
     const live = towns.find((x) => norm(x.name) === norm(t.name)) || null;
@@ -83,6 +85,7 @@ export function CountyExplorer({ towns }: { towns: ExplorerTown[] }) {
     placeMarkers.current.forEach((x) => x.remove()); placeMarkers.current = [];
     popup.current?.remove();
     document.querySelectorAll('.county-dot').forEach((n) => n.classList.toggle('is-dim', !!sel?.live));
+    if (deepLink.current) return;
     const url = new URL(window.location.href);
     if (sel) url.searchParams.set('town', norm(sel.name)); else url.searchParams.delete('town');
     window.history.replaceState(null, '', url.pathname + url.search);
@@ -120,7 +123,7 @@ export function CountyExplorer({ towns }: { towns: ExplorerTown[] }) {
   // Deep link: /?town=fairhaven
   useEffect(() => {
     if (!ready) return;
-    const q = new URLSearchParams(window.location.search).get('town');
+    const q = deepLink.current; deepLink.current = null;
     if (q) { const d = dots.find((x) => norm(x.name) === q); if (d) setSel(d); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
