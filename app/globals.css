@@ -68,3 +68,30 @@ body { font-family: var(--font-sans), system-ui, sans-serif; -webkit-font-smooth
 .guide-hotspot-ring { box-shadow: 0 0 0 0 rgba(233,184,114,.7); animation: guide-ring 2s infinite; }
 @keyframes guide-ring { 0% { box-shadow: 0 0 0 0 rgba(233,184,114,.7); } 70% { box-shadow: 0 0 0 10px rgba(233,184,114,0); } 100% { box-shadow: 0 0 0 0 rgba(233,184,114,0); } }
 @media (prefers-reduced-motion: reduce) { .guide-kenburns, .guide-stage, .guide-hotspot-ring { animation: none; } }
+
+/* Floating ask / comment / rate / share buttons (v0.10) */
+.fab-dock { position: fixed; z-index: 35; right: 1.25rem; bottom: 1.5rem; display: flex; flex-direction: column; gap: .75rem; }
+.fab { position: relative; display: inline-flex; width: 3.5rem; height: 3.5rem; align-items: center; justify-content: center; border-radius: 9999px;
+  box-shadow: 0 6px 18px rgba(20,30,40,.28); transition: transform .18s ease, box-shadow .18s ease;
+  animation: fab-float 3.2s ease-in-out infinite, fab-pop .45s cubic-bezier(.3,1.6,.5,1) both; }
+.fab:hover, .fab:focus-visible { transform: scale(1.12); box-shadow: 0 10px 24px rgba(20,30,40,.35); animation-play-state: paused; }
+.fab-active { outline: 3px solid #fff; outline-offset: -6px; animation-play-state: paused; }
+.fab-badge { position: absolute; top: -4px; right: -4px; min-width: 1.35rem; height: 1.35rem; padding: 0 .3rem; border-radius: 9999px; background: #fff; color: #1d2a33; font-size: .7rem; font-weight: 700; line-height: 1.35rem; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.fab-tip { position: absolute; right: calc(100% + .6rem); white-space: nowrap; border-radius: .4rem; background: #1d2a33; color: #fff; font-size: .78rem; padding: .25rem .55rem; opacity: 0; transform: translateX(6px); pointer-events: none; transition: opacity .15s, transform .15s; }
+.fab:hover .fab-tip, .fab:focus-visible .fab-tip { opacity: 1; transform: none; }
+.fab-panel { position: fixed; z-index: 45; right: 5.75rem; bottom: 1.5rem; width: min(380px, calc(100vw - 7rem)); max-height: calc(100vh - 6rem); overflow: auto;
+  border-radius: 1rem; border: 1px solid #e3ddd0; background: #fffdf8; padding: 1.1rem; box-shadow: 0 18px 50px rgba(20,30,40,.3); animation: fab-panel-in .25s ease-out; }
+.fab-scrim { position: fixed; inset: 0; z-index: 40; background: transparent; cursor: default; }
+.fab-done { margin: 0 auto; width: 3rem; height: 3rem; border-radius: 9999px; background: #3E6B48; color: #fff; font-size: 1.6rem; line-height: 3rem; text-align: center; animation: fab-pop .5s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes fab-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@keyframes fab-pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+@keyframes fab-panel-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (max-width: 639px) {
+  .fab-dock { left: 50%; right: auto; bottom: 1rem; transform: translateX(-50%); flex-direction: row; gap: .9rem; padding: .45rem .6rem; border-radius: 9999px; background: rgba(255,253,248,.92); backdrop-filter: blur(6px); box-shadow: 0 6px 24px rgba(20,30,40,.22); }
+  .fab { width: 3.1rem; height: 3.1rem; }
+  .fab-tip { display: none; }
+  .fab-panel { left: .5rem; right: .5rem; bottom: 6rem; width: auto; max-height: calc(100vh - 7.5rem); animation: fab-sheet-in .28s ease-out; }
+  .fab-scrim { background: rgba(20,30,40,.35); }
+  @keyframes fab-sheet-in { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) { .fab, .fab-panel, .fab-done { animation: none; } }

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Footer, Masthead } from '@/components/Masthead';
+import { SITE_URL } from '@/lib/site';
 import { Conversation } from '@/components/public/Conversation';
 import { Tags } from '@/components/public/Tags';
 import { getAreaPlaces, getAreas, getCommunity, getConversation } from '@/lib/data';
@@ -43,7 +44,7 @@ export default async function AreaPage({ params }: { params: { community: string
             </Link></li>
           ))}</ul>
         ) : <p className="mt-2 text-sm text-muted">No places have been added to {area.name} yet.</p>}
-        <Conversation target={{ neighborhood_id: area.id }} communityId={c.id} posts={posts} curator={c.curator_name} curatorTitle={c.curator_title} tags={area.tags} community={c.slug} noun={area.name} />
+        <Conversation target={{ neighborhood_id: area.id }} communityId={c.id} posts={posts} curator={c.curator_name} curatorTitle={c.curator_title} tags={area.tags} community={c.slug} noun={area.name} share={{ url: `${SITE_URL}/${c.slug}/areas/${area.slug}`, title: `${area.name}, ${c.name}`, text: area.description }} />
       </main>
       <Footer presentedBy={c.presented_by} />
     </>

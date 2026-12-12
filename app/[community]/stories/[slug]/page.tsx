@@ -34,7 +34,7 @@ export default async function StoryPage({ params }: { params: { community: strin
       <Masthead community={c} active="stories" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <StoryView c={c} s={s} stops={stops} start={start} url={url}>
-        <Conversation target={{ story_id: s.id }} communityId={c.id} posts={comments} curator={c.curator_name} curatorTitle={c.curator_title} tags={s.tags} community={c.slug} noun="this story" />
+        <Conversation target={{ story_id: s.id }} communityId={c.id} posts={comments} curator={c.curator_name} curatorTitle={c.curator_title} tags={s.tags} community={c.slug} noun="this story" share={{ url, title: s.title, text: s.summary, image: s.featured_image_url }} />
       </StoryView>
       <Footer presentedBy={c.presented_by} />
     </>
