@@ -63,7 +63,7 @@ try {
   const box = await ph.getByTestId('fab-dock').boundingBox();
   const sw = await ph.evaluate(() => document.documentElement.scrollWidth);
   ok('Phone: buttons sit in a bar at the bottom, page does not slide sideways', box && box.y > 700 && box.x >= 0 && box.x + box.width <= 390 && sw <= 390, `dock ${JSON.stringify(box)}, page width ${sw}`);
-  await ph.getByTestId('fab-question').tap({ force: true }); await ph.getByTestId('fab-panel').waitFor();
+  await ph.getByTestId('fab-question').tap({ force: true }); await ph.getByTestId('fab-panel').waitFor(); await ph.waitForTimeout(600);
   const pb = await ph.getByTestId('fab-panel').boundingBox();
   ok('Phone: question panel opens as a sheet above the buttons', pb && pb.x >= 0 && pb.x + pb.width <= 390 && pb.y + pb.height <= box.y + 2, JSON.stringify(pb));
   await ph.screenshot({ path: `${shots}/0-phone-question.png` }); await phone.close();
@@ -112,6 +112,8 @@ try {
   ok('Signed-in author sees author tools on the area page', await a.getByTestId('author-tags').isVisible());
   const s4 = await post(a, `${LOCAL}/${C}/areas/${AREA}`, 'rate', { body: AUTHOR_NOTE, stars: 5 });
   ok('Author rating goes live at once', /live now/.test(s4 || ''), s4);
+  await a.getByTestId('fab-panel').waitFor({ state: 'detached', timeout: 10000 });
+  ok('Panel closes by itself after posting', true);
   await a.getByTestId('author-tag-input').fill(TAG); await a.getByTestId('author-tag-add').click();
   await a.waitForSelector(`text=#${TAG}`, { timeout: 30000 });
   ok('Author adds a tag to the area', true);

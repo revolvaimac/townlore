@@ -134,7 +134,7 @@ export function Conversation({ target, communityId, posts, curator, curatorTitle
             </div>
             {open === 'share'
               ? <ShareBar url={share.url} title={share.title} text={share.text} image={share.image} compact />
-              : <QuickForm key={open} mode={open} target={target} communityId={communityId} me={me} reviewer={curator || 'the town steward'} steward={steward} noun={noun} />}
+              : <QuickForm key={open} mode={open} onDone={() => setTimeout(() => setOpen(null), 2600)} target={target} communityId={communityId} me={me} reviewer={curator || 'the town steward'} steward={steward} noun={noun} />}
           </div>
         </>
       )}
@@ -142,8 +142,8 @@ export function Conversation({ target, communityId, posts, curator, curatorTitle
   );
 }
 
-function QuickForm({ mode, target, communityId, me, reviewer, steward, noun }: {
-  mode: 'comment' | 'question' | 'rate'; target: Target; communityId: string; me: { author: boolean; name?: string }; reviewer: string; steward: string; noun: string;
+function QuickForm({ mode, onDone, target, communityId, me, reviewer, steward, noun }: {
+  mode: 'comment' | 'question' | 'rate'; onDone: () => void; target: Target; communityId: string; me: { author: boolean; name?: string }; reviewer: string; steward: string; noun: string;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -159,7 +159,7 @@ function QuickForm({ mode, target, communityId, me, reviewer, steward, noun }: {
     f.set('rating', mode === 'question' ? '' : String(rating || ''));
     const r = await postComment(target, communityId, f);
     if (!r.ok) { setMsg({ ok: false, text: r.error }); return; }
-    form.current?.reset(); setRating(0); setT0(Date.now()); setDone(true);
+    form.current?.reset(); setRating(0); setT0(Date.now()); setDone(true); onDone();
     if (r.live) { setMsg({ ok: true, text: 'Posted. It is live now under your name.' }); router.refresh(); return; }
     const what = mode === 'question' ? 'Your question' : mode === 'rate' ? 'Your rating' : 'Your comment';
     setMsg({ ok: true, text: `Thanks. ${what} will appear once ${reviewer} has reviewed it.` });

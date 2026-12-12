@@ -90,7 +90,7 @@ body { font-family: var(--font-sans), system-ui, sans-serif; -webkit-font-smooth
   .fab-dock { left: 50%; right: auto; bottom: 1rem; transform: translateX(-50%); flex-direction: row; gap: .9rem; padding: .45rem .6rem; border-radius: 9999px; background: rgba(255,253,248,.92); backdrop-filter: blur(6px); box-shadow: 0 6px 24px rgba(20,30,40,.22); }
   .fab { width: 3.1rem; height: 3.1rem; }
   .fab-tip { display: none; }
-  .fab-panel { left: .5rem; right: .5rem; bottom: 5.6rem; width: auto; max-height: calc(100vh - 7.5rem); animation: fab-sheet-in .28s ease-out; }
+  .fab-panel { left: .5rem; right: .5rem; bottom: 6rem; width: auto; max-height: calc(100vh - 7.5rem); animation: fab-sheet-in .28s ease-out; }
   .fab-scrim { background: rgba(20,30,40,.35); }
   @keyframes fab-sheet-in { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
 }
