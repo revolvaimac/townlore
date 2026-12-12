@@ -1,10 +1,21 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
-export const APP_VERSION = '0.9.1';
+export const APP_VERSION = '0.10.0';
 /** Date entries in America/New_York (Denis's time), not UTC. */
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.10.0',
+    date: 'December 12, 2026',
+    shipped: [
+      'Every place, story and area page, and the Areas page, now has four floating buttons that gently bob at the side of the screen: a question mark to ask a question, a thought bubble to leave a comment, a star to rate, and a share button. On phones they sit together in a bar at the bottom.',
+      'Each button opens its own small panel (a sheet from the bottom on phones) with just what it needs: tap a star and go, or type a question. The old form block at the end of the page is gone.',
+      'The buttons show live counts: how many questions and comments there are, and the average rating.',
+      'Share opens links for Facebook, X, LinkedIn, Pinterest, Reddit, WhatsApp, Threads, Bluesky, email and copy link, plus the phone share sheet for Instagram, TikTok and Messages.',
+      'Approval works as before: nothing a visitor posts appears until it is approved in Studio.',
+    ],
+  },
   {
     version: '0.9.1',
     date: 'December 12, 2026',

@@ -39,7 +39,7 @@ export default async function PlacePage({ params }: { params: { community: strin
       <Masthead community={c} active="explore" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <PlaceView c={c} p={p} {...extras} url={url}>
-        <Conversation target={{ place_id: p.id }} communityId={c.id} posts={comments} curator={c.curator_name} curatorTitle={c.curator_title} tags={p.tags} community={c.slug} noun="this place" />
+        <Conversation target={{ place_id: p.id }} communityId={c.id} posts={comments} curator={c.curator_name} curatorTitle={c.curator_title} tags={p.tags} community={c.slug} noun="this place" share={{ url, title: `${p.name}, ${c.name}`, text: p.summary, image: p.featured_image_url }} />
       </PlaceView>
       <Footer presentedBy={c.presented_by} />
     </>

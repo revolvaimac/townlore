@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Footer, Masthead } from '@/components/Masthead';
+import { SITE_URL } from '@/lib/site';
 import { Conversation, Stars } from '@/components/public/Conversation';
 import { getAreas, getCommunity, getConversation, getRatings } from '@/lib/data';
 
@@ -34,7 +35,7 @@ export default async function Areas({ params }: { params: { community: string } 
           ))}
           {!areas.length && <li className="text-muted">Areas are being mapped.</li>}
         </ul>
-        <Conversation target={{ community_id: c.id }} communityId={c.id} posts={town} curator={c.curator_name} curatorTitle={c.curator_title} community={c.slug} noun={c.name} />
+        <Conversation target={{ community_id: c.id }} communityId={c.id} posts={town} curator={c.curator_name} curatorTitle={c.curator_title} community={c.slug} noun={c.name} share={{ url: `${SITE_URL}/${c.slug}/areas`, title: `Areas of ${c.name}`, text: c.tagline }} />
       </main>
       <Footer presentedBy={c.presented_by} />
     </>

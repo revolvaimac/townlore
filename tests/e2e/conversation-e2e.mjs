@@ -30,8 +30,11 @@ async function waitLive(page, url, pred, label, tries = 12) {
 }
 async function post(page, url, mode, { name, body, stars }) {
   await page.goto(url, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => Number(document.querySelector('input[name=t]')?.value) > 0, null, { timeout: 30000 }); // hydrated
-  await page.getByTestId(`mode-${mode}`).click();
+  await page.getByTestId('fab-dock').waitFor();
+  await page.waitForTimeout(1500); // let the page hydrate
+  await page.getByTestId(`fab-${mode}`).click();
+  await page.getByTestId('fab-panel').waitFor();
+  await page.waitForFunction(() => Number(document.querySelector('input[name=t]')?.value) > 0, null, { timeout: 30000 });
   if (stars) await page.getByTestId(`star-${stars}`).click();
   if (name) await page.getByTestId('comment-name').fill(name);
   if (body) await page.getByTestId('comment-body').fill(body);
@@ -48,6 +51,20 @@ try {
   ok('Areas link in the top menu', await v.getByTestId('nav-areas').isVisible());
   await v.goto(areaUrl, { waitUntil: 'domcontentloaded' });
   ok('Area page shows its places', (await v.getByTestId('area-place').count()) > 0, `${await v.getByTestId('area-place').count()} places`);
+  ok('Floating buttons for question, comment, rating and share are on screen', (await Promise.all(['question', 'comment', 'rate', 'share'].map((m) => v.getByTestId(`fab-${m}`).isVisible()))).every(Boolean));
+  await v.waitForTimeout(1500); await v.getByTestId('fab-share').click();
+  ok('Share button opens share links', await v.locator('[data-testid=fab-panel] [data-share=Facebook]').isVisible() && await v.locator('[data-testid=fab-panel] [data-share=copy]').isVisible());
+  await v.keyboard.press('Escape');
+  ok('Escape closes the panel', (await v.getByTestId('fab-panel').count()) === 0);
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const ph = await phone.newPage();
+  await ph.goto(areaUrl, { waitUntil: 'domcontentloaded' }); await ph.getByTestId('fab-dock').waitFor(); await ph.waitForTimeout(1500);
+  const box = await ph.getByTestId('fab-dock').boundingBox();
+  const sw = await ph.evaluate(() => document.documentElement.scrollWidth);
+  ok('Phone: buttons sit in a bar at the bottom, page does not slide sideways', box && box.y > 700 && box.x >= 0 && box.x + box.width <= 390 && sw <= 390, `dock ${JSON.stringify(box)}, page width ${sw}`);
+  await ph.getByTestId('fab-question').tap(); await ph.getByTestId('fab-panel').waitFor();
+  const pb = await ph.getByTestId('fab-panel').boundingBox();
+  ok('Phone: question panel opens as a sheet above the buttons', pb && pb.x >= 0 && pb.x + pb.width <= 390 && pb.y + pb.height <= box.y + 2, JSON.stringify(pb));
+  await ph.screenshot({ path: `${shots}/0-phone-question.png` }); await phone.close();
   ok('Signed-out visitor sees no author tools', (await v.getByTestId('author-tags').count()) === 0 && (await v.getByTestId('author-banner').count()) === 0);
 
   // 2. Visitor posts: a rating with words on an area, a question on a place, and a comment that will be rejected.
@@ -89,7 +106,7 @@ try {
 
   // 5. Author tools on the public page (local, signed in): own rating + note, and a tag.
   await a.goto(`${LOCAL}/${C}/areas/${AREA}`, { waitUntil: 'domcontentloaded' });
-  await a.getByTestId('author-banner').waitFor();
+  await a.getByTestId('author-tags').waitFor();
   ok('Signed-in author sees author tools on the area page', await a.getByTestId('author-tags').isVisible());
   const s4 = await post(a, `${LOCAL}/${C}/areas/${AREA}`, 'rate', { body: AUTHOR_NOTE, stars: 5 });
   ok('Author rating goes live at once', /live now/.test(s4 || ''), s4);
