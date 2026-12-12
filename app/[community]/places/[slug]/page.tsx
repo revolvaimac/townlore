@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Footer, Masthead } from '@/components/Masthead';
-import { Comments } from '@/components/public/Comments';
+import { Conversation } from '@/components/public/Conversation';
 import { PlaceView } from '@/components/views/PlaceView';
 import { createPublicClient } from '@/lib/supabase/server';
-import { getComments, getCommunity, getPlace } from '@/lib/data';
+import { getConversation, getCommunity, getPlace } from '@/lib/data';
 import { placeExtras } from '@/lib/views';
 import { SITE_URL } from '@/lib/site';
 
@@ -26,7 +26,7 @@ export default async function PlacePage({ params }: { params: { community: strin
   if (!c || !c.is_published) notFound();
   const p = await getPlace(c.id, params.slug);
   if (!p || p.lat == null) notFound();
-  const [extras, comments] = await Promise.all([placeExtras(createPublicClient(), c, p), getComments({ place_id: p.id })]);
+  const [extras, comments] = await Promise.all([placeExtras(createPublicClient(), c, p), getConversation({ place_id: p.id })]);
   const url = `${SITE_URL}/${c.slug}/places/${p.slug}`;
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'TouristAttraction', name: p.name, description: p.summary,
@@ -39,7 +39,7 @@ export default async function PlacePage({ params }: { params: { community: strin
       <Masthead community={c} active="explore" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <PlaceView c={c} p={p} {...extras} url={url}>
-        <Comments target={{ place_id: p.id }} comments={comments} curator={c.curator_name} />
+        <Conversation target={{ place_id: p.id }} communityId={c.id} posts={comments} curator={c.curator_name} curatorTitle={c.curator_title} tags={p.tags} community={c.slug} noun="this place" />
       </PlaceView>
       <Footer presentedBy={c.presented_by} />
     </>

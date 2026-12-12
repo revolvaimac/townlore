@@ -22,7 +22,7 @@ export default async function Dashboard({ params }: { params: { community: strin
       <StudioBar community={c} email={user.email} />
       <main className="mx-auto max-w-6xl px-4 py-8">
         <h1 className="font-serif text-3xl">Welcome back{c.curator_name ? `, ${c.curator_name.split(' ')[0]}` : ''}.</h1>
-        {!!pendingComments && <Link href={`/studio/${c.slug}/comments`} className="mt-4 block rounded-xl border border-brick/40 bg-[#FBF1EC] px-4 py-3 text-sm hover:border-brick" data-testid="pending-comments">{pendingComments} visitor comment{pendingComments > 1 ? 's' : ''} waiting for your review →</Link>}
+        {!!pendingComments && <Link href={`/studio/${c.slug}/comments`} className="mt-4 block rounded-xl border border-brick/40 bg-[#FBF1EC] px-4 py-3 text-sm hover:border-brick" data-testid="pending-comments">{pendingComments} visitor post{pendingComments > 1 ? 's' : ''} (comments, questions, ratings) waiting for your review →</Link>}
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           <Link href={`/studio/${c.slug}/places/new`} className="flex items-center gap-3 rounded-xl bg-harbor p-5 text-white hover:bg-harborDark" data-testid="add-place"><Icon name="pin" size={26} /><span><span className="block font-serif text-xl">Add a place</span><span className="text-sm text-white/80">Drop a pin and tell its story</span></span></Link>
           <Link href={`/studio/${c.slug}/stories/new`} className="flex items-center gap-3 rounded-xl border border-line bg-paper p-5 hover:border-harbor" data-testid="write-story"><Icon name="columns" size={26} /><span><span className="block font-serif text-xl">New journal post</span><span className="text-sm text-muted">Story, Howe’s pick or tour</span></span></Link>
@@ -55,7 +55,7 @@ export default async function Dashboard({ params }: { params: { community: strin
           </section>
         </div>
         <nav className="mt-10 flex flex-wrap gap-2 border-t border-line pt-6 text-sm">
-          <Link className="btn-ghost" href={`/studio/${c.slug}/comments`}>Comments{pendingComments ? ` (${pendingComments})` : ''}</Link>
+          <Link className="btn-ghost" href={`/studio/${c.slug}/comments`}>Comments &amp; ratings{pendingComments ? ` (${pendingComments})` : ''}</Link>
           <Link className="btn-ghost" href={`/studio/${c.slug}/categories`}>Categories</Link>
           <Link className="btn-ghost" href={`/studio/${c.slug}/neighborhoods`}>Neighborhoods</Link>
           {isOwner && <Link className="btn-ghost" href={`/studio/${c.slug}/team`} data-testid="team-link">Team and invitations</Link>}

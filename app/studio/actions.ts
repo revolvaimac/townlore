@@ -202,3 +202,22 @@ export async function moderateComment(communitySlug: string, id: string, status:
     return { ok: true };
   } catch (e) { return { ok: false, error: (e as Error).message }; }
 }
+
+/** Public answer or reply from an author; shows under the visitor's post once it is approved. */
+export async function replyComment(communitySlug: string, id: string, reply: string, approve: boolean): Promise<Result> {
+  try {
+    const { sb, user, c } = await ctx(communitySlug);
+    const text = reply.trim().slice(0, 2000);
+    const [{ data: prof }, { data: com }] = await Promise.all([
+      sb.from('profiles').select('display_name').eq('id', user.id).maybeSingle(),
+      sb.from('communities').select('curator_name').eq('id', c.id).maybeSingle(),
+    ]);
+    const name = prof?.display_name || com?.curator_name || user.email?.split('@')[0] || 'Author';
+    const patch: Record<string, unknown> = { reply: text || null, reply_name: text ? name : null };
+    if (approve) patch.status = 'approved';
+    const { error } = await sb.from('comments').update(patch).eq('id', id).eq('community_id', c.id);
+    if (error) return { ok: false, error: error.message };
+    refresh(c.slug);
+    return { ok: true };
+  } catch (e) { return { ok: false, error: (e as Error).message }; }
+}

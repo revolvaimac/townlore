@@ -1,10 +1,26 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
-export const APP_VERSION = '0.8.2';
+export const APP_VERSION = '0.9.0';
 /** Date entries in America/New_York (Denis's time), not UTC. */
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.9.0',
+    date: 'December 12, 2026',
+    shipped: [
+      'Visitors can now leave a comment, ask a question or give a 1 to 5 star rating on every place, story and area, and on Fairhaven as a whole (on the Areas page). No account needed: a name is enough, with spam protection behind the scenes.',
+      'Nothing a visitor posts appears until an author approves it in Studio. Until then it cannot be read by anyone else, including through the database directly.',
+      'In Studio, Comments & ratings shows each post with its type, stars and where it was left. Authors can approve, reject, hide or delete it, and answer a question or reply publicly; the answer shows under the post.',
+      'Authors who are signed in see author tools on the public pages: anything they post goes live at once under their name, marked as town steward; they can give their own rating (shown apart from the visitor average), answer questions in place, and add or remove tags.',
+      'The 10 Fairhaven areas are now published, each with its own page listing its places, its tags, and its own ratings, questions and comments. A new Areas link sits in the top menu.',
+      'Areas can now be tagged in Studio, like places and stories.',
+    ],
+    notYet: [
+      'Area outlines are still not drawn, so the areas do not show as shapes on the map yet, and most places are not yet assigned to an area.',
+      'Authors are not emailed when something is waiting for review; the count shows on the Studio home page.',
+    ],
+  },
   {
     version: '0.8.2',
     date: 'December 11, 2026',

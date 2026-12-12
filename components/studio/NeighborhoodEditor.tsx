@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { MAP_ATTRIBUTION, MAP_STYLE } from '@/lib/site';
 import type { Community, Neighborhood } from '@/lib/types';
 import { EditorForm, type EditorState } from './EditorPanel';
+import { TagsField } from './TagsField';
 
 type Pt = [number, number];
 type PlacePin = { id: string; name: string; lat: number; lng: number; status: string; neighborhood_id: string | null };
@@ -105,6 +106,7 @@ export function NeighborhoodEditor({ community, neighborhoods, area, state, plac
           <div><label className="label" htmlFor="nb-color">Color</label><input id="nb-color" type="color" name="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-[38px] w-full rounded-md border border-line" /></div>
         </div>
         <div><label className="label" htmlFor="nb-desc">Description for visitors</label><textarea id="nb-desc" name="description" rows={3} defaultValue={area?.description || ''} className="field" data-testid="area-desc" /></div>
+        <div><span className="label">Tags</span><TagsField value={(area as unknown as { tags?: string[] } | null)?.tags || []} /></div>
         <div>
           <div className="mb-1 flex items-center justify-between">
             <span className="label mb-0">Outline: click the map to add corners, drag a corner to move it</span>
