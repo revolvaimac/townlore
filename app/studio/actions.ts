@@ -19,8 +19,9 @@ async function ctx(communitySlug: string) {
 }
 
 function refresh(slug: string) {
+  // Purge every cached page (public place, story, map, guide) so publish and unpublish show at once.
+  revalidatePath('/', 'layout');
   revalidatePath(`/${slug}`, 'layout');
-  revalidatePath('/');
   revalidatePath(`/studio/${slug}`, 'layout');
 }
 

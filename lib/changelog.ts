@@ -1,9 +1,21 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
-export const APP_VERSION = '0.5.3';
+export const APP_VERSION = '0.5.4';
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.5.4',
+    date: 'December 11, 2026',
+    shipped: [
+      'Studio was tested end to end with a signed-in test editor on a private test copy: sign in, write a place with a photo, move its pin, save, reload, preview, publish, write a journal post with that place attached, draw and drag an area outline, unpublish and delete. 22 of 25 checks passed on the first run.',
+      'Fixed what that test found: right after Publish, the public page could still show "not found" for up to a minute, and right after Unpublish an unpublished post could stay visible. Publishing and unpublishing now refresh every public page at once.',
+      'The guided tour now shows the version pill, each stop on its side rail shows the place name (the current stop always, all stops on wide screens), and Howe’s photo on the opening screen has a text description for screen readers.',
+    ],
+    notYet: [
+      'Invitations were not part of this test: a new editor accepting an emailed invite still needs a real inbox to check.',
+    ],
+  },
   {
     version: '0.5.3',
     date: 'December 12, 2026',

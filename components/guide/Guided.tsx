@@ -2,6 +2,7 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import maplibregl from 'maplibre-gl';
 import Link from 'next/link';
+import { VersionPill } from '@/components/VersionPill';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MAP_ATTRIBUTION, MAP_STYLE } from '@/lib/site';
 import { streetViewEmbedUrl } from '@/lib/streetview';
@@ -144,16 +145,22 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-3 bg-gradient-to-b from-black/55 to-transparent px-4 py-3 text-white">
         <Link href={exitHref} className="pointer-events-auto rounded-full bg-white/15 px-3 py-1.5 text-sm backdrop-blur hover:bg-white/25" data-testid="guide-exit">← Exit to map</Link>
         <span className="truncate font-serif text-lg drop-shadow">{intro.title}</span>
+        <VersionPill className="pointer-events-auto ml-auto" />
       </div>
 
       {/* Chapter rail */}
       <nav className="absolute left-2 top-1/2 z-20 -translate-y-1/2" aria-label="Chapters" data-testid="guide-rail">
-        <ol className="flex flex-col gap-1 rounded-full bg-black/45 p-1 backdrop-blur">
-          <li><button onClick={() => go(0)} aria-label="Introduction" aria-current={step === 0 ? 'step' : undefined} className={`grid h-8 w-8 place-items-center rounded-full text-xs ${step === 0 ? 'bg-white text-ink' : 'text-white hover:bg-white/20'}`}>⌂</button></li>
-          {chapters.map((c, i) => (
-            <li key={c.slug}><button onClick={() => go(i + 1)} aria-label={`Chapter ${i + 1}: ${c.name}`} aria-current={step === i + 1 ? 'step' : undefined} title={c.name} className={`grid h-8 w-8 place-items-center rounded-full text-xs font-semibold ${step === i + 1 ? 'bg-white text-ink' : 'text-white hover:bg-white/20'}`} data-testid="rail-step">{i + 1}</button></li>
-          ))}
-          <li><button onClick={() => go(end)} aria-label="The end" aria-current={step === end ? 'step' : undefined} className={`grid h-8 w-8 place-items-center rounded-full text-xs ${step === end ? 'bg-white text-ink' : 'text-white hover:bg-white/20'}`}>⚑</button></li>
+        <ol className="flex flex-col gap-1 rounded-2xl bg-black/45 p-1 backdrop-blur">
+          {[{ n: 0, mark: 'Intro', label: 'Introduction' }, ...chapters.map((c, i) => ({ n: i + 1, mark: String(i + 1), label: c.name })), { n: end, mark: 'End', label: 'The end' }].map((r) => {
+            const on = step === r.n;
+            return (
+              <li key={r.n}><button onClick={() => go(r.n)} aria-current={on ? 'step' : undefined} title={r.label}
+                className={`group flex items-center gap-2 rounded-full pr-2 text-left text-xs ${on ? 'bg-white text-ink' : 'text-white hover:bg-white/20'}`} data-testid={r.n > 0 && r.n < end ? 'rail-step' : undefined}>
+                <span className={`grid h-8 min-w-8 place-items-center rounded-full px-1 font-semibold ${r.mark.length > 2 ? 'text-[10px] uppercase tracking-wide' : ''}`}>{r.mark}</span>
+                <span className={`max-w-[11rem] truncate ${on ? 'inline' : 'hidden lg:inline'}`} data-testid="rail-label">{r.label}</span>
+              </button></li>
+            );
+          })}
         </ol>
       </nav>
 
@@ -175,7 +182,7 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
                 <Link href={intro.guide.href} className="mx-auto mt-5 flex w-fit items-center gap-3 rounded-full bg-white/10 py-1.5 pl-1.5 pr-4 text-left hover:bg-white/20" data-testid="guide-steward">
                   {intro.guide.photo
                     // eslint-disable-next-line @next/next/no-img-element
-                    ? <img src={intro.guide.photo} alt="" className="h-10 w-10 rounded-full object-cover" />
+                    ? <img src={intro.guide.photo} alt={`${intro.guide.name}, ${intro.guide.title}`} className="h-10 w-10 rounded-full object-cover" />
                     : <span className="grid h-10 w-10 place-items-center rounded-full bg-harbor font-serif text-sm">{intro.guide.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('')}</span>}
                   <span><span className="block text-[10px] uppercase tracking-[0.18em] text-white/70">Your guide · {intro.guide.title}</span><span className="block font-serif">{intro.guide.name}</span></span>
                 </Link>
