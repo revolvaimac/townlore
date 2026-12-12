@@ -37,7 +37,7 @@ export default async function Guide({ params }: { params: { community: string; s
     image: p.featured_image_url, imageAlt: p.featured_image_alt, credit: p.image_credit,
     text: p.why_stop ? `${p.why_stop} ${p.summary || ''}`.trim() : p.summary || '', href: `/${c.slug}/places/${p.slug}`, website: p.website_url,
   }));
-  const cover = c.cover_image_url ? { image: c.cover_image_url, credit: c.cover_image_credit } : { image: chapters[0].image, credit: ordered[0].image_credit };
+  const cover = c.cover_image_url ? { image: c.cover_image_url, imageAlt: `${c.name}`, credit: c.cover_image_credit } : { image: chapters[0].image, imageAlt: chapters[0].imageAlt || chapters[0].name, credit: ordered[0].image_credit };
   const step = Number(params.step?.[0] || 0) || 0;
   return (
     <Guided

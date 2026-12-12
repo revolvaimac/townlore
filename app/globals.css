@@ -36,3 +36,25 @@ body { font-family: var(--font-sans), system-ui, sans-serif; -webkit-font-smooth
 .guide-pin.is-active { background: #8C4A3C; transform: scale(1.35); z-index: 2; }
 @keyframes guide-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 .guide-card { animation: guide-in .5s ease-out; }
+
+/* County map (home) */
+.county-dot { display: flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; cursor: pointer; transition: opacity .3s; }
+.county-dot.is-dim { opacity: .35; }
+.county-dot-pin { width: 12px; height: 12px; border-radius: 9999px; border: 2px solid #8FA6B5; background: #fff; flex-shrink: 0; }
+.county-dot-label { font-size: 11px; color: #5D6872; background: rgba(251,248,242,.85); padding: 1px 6px; border-radius: 9999px; white-space: nowrap; }
+.county-dot.is-soon:hover .county-dot-label::after, .county-dot.is-soon:focus-visible .county-dot-label::after { content: ' · coming soon'; }
+.county-dot.is-live .county-dot-pin { width: 18px; height: 18px; border: 3px solid #fff; background: #2F5D7C; box-shadow: 0 0 0 0 rgba(47,93,124,.55); animation: county-pulse 2.2s infinite; }
+.county-dot.is-live .county-dot-label { font-size: 13px; font-weight: 600; color: #fff; background: #2F5D7C; padding: 3px 10px; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.county-dot.is-live .county-dot-label em { font-style: normal; font-weight: 400; opacity: .85; margin-left: 6px; }
+@keyframes county-pulse { 0% { box-shadow: 0 0 0 0 rgba(47,93,124,.55); } 70% { box-shadow: 0 0 0 14px rgba(47,93,124,0); } 100% { box-shadow: 0 0 0 0 rgba(47,93,124,0); } }
+.poi-dot { width: 16px; height: 16px; border-radius: 9999px; background: #8C4A3C; border: 3px solid #fff; box-shadow: 0 1px 6px rgba(0,0,0,.35); cursor: pointer; padding: 0; opacity: 0; transform: scale(.3); animation: poi-in .45s forwards; transition: width .15s, height .15s; }
+.poi-dot.is-hot, .poi-dot:hover, .poi-dot:focus-visible { width: 22px; height: 22px; background: #2F5D7C; }
+@keyframes poi-in { to { opacity: 1; transform: scale(1); } }
+.poi-popup .maplibregl-popup-content { padding: 0; border-radius: 14px; overflow: hidden; }
+.poi-pop { display: block; color: #1F2A33; text-decoration: none; }
+.poi-pop img { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; }
+.poi-pop-body { display: block; padding: 10px 12px 12px; }
+.poi-pop-body small { display: block; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #5D6872; }
+.poi-pop-body strong { display: block; font-family: var(--font-serif), Georgia, serif; font-size: 18px; font-weight: 400; margin-top: 2px; }
+.poi-pop-cta { display: block; margin-top: 6px; font-size: 12px; color: #2F5D7C; }
+@media (prefers-reduced-motion: reduce) { .county-dot.is-live .county-dot-pin, .poi-dot { animation: none; opacity: 1; transform: none; } }

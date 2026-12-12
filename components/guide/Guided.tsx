@@ -11,7 +11,7 @@ export type Chapter = {
   slug: string; name: string; eyebrow: string | null; lat: number; lng: number;
   image: string | null; imageAlt: string | null; credit: string | null; text: string; href: string; website: string | null;
 };
-export type GuideIntro = { eyebrow: string; title: string; subtitle: string | null; text: string | null; image: string | null; credit: string | null;
+export type GuideIntro = { eyebrow: string; title: string; subtitle: string | null; text: string | null; image: string | null; imageAlt?: string | null; credit: string | null;
   guide?: { name: string; title: string; photo: string | null; href: string } | null };
 
 // Calm British male narrator from the device's own voices, best first. Falls back to any British English voice, then any English.
@@ -23,6 +23,8 @@ function pickVoice(): SpeechSynthesisVoice | null {
 }
 
 const sentences = (t: string) => (t.match(/[^.!?]+[.!?]+(?:["”’)]+)?|[^.!?]+$/g) || [t]).map((s) => s.trim()).filter(Boolean);
+
+const DEVICE_VOICE = false;
 
 /** Chaptered, narrated guided mode: the map flies stop to stop, with a photo, story and street level for each. */
 export function Guided({ base, exitHref, intro, chapters, initialStep }: { base: string; exitHref: string; intro: GuideIntro; chapters: Chapter[]; initialStep: number }) {
@@ -42,7 +44,8 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
   const voice = useRef<SpeechSynthesisVoice | null>(null);
   const [voiceName, setVoiceName] = useState<string | null>(null);
   useEffect(() => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    // Device voices are switched off (Denis, Dec 11: "these are terrible"). Recorded ElevenLabs narration replaces them.
+    if (!DEVICE_VOICE || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     setCanSpeak(true);
     const load = () => { voice.current = pickVoice(); setVoiceName(voice.current?.name || null); };
     load();
@@ -169,7 +172,7 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
         <div className="absolute inset-0 z-10 grid place-items-center p-4" data-testid="guide-intro">
           {intro.image && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={intro.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={intro.image} alt={intro.imageAlt || `${intro.title}: cover photo`} className="absolute inset-0 h-full w-full object-cover" />
           )}
           <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/25 to-black/65" />
           <div className="relative w-full max-w-2xl text-center">
@@ -187,11 +190,11 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
                   <span><span className="block text-[10px] uppercase tracking-[0.18em] text-white/70">Your guide · {intro.guide.title}</span><span className="block font-serif">{intro.guide.name}</span></span>
                 </Link>
               )}
-              <p className="mt-4 text-xs text-white/70">{chapters.length} stops · about {Math.max(2, Math.round(chapters.length * 0.75))} minutes with narration</p>
+              <p className="mt-4 text-xs text-white/70">{chapters.length} stops{canSpeak ? ` · about ${Math.max(2, Math.round(chapters.length * 0.75))} minutes with narration` : ''}</p>
             </div>
             <div className="mt-6 flex flex-col items-center gap-3">
               <button onClick={() => { go(1); setPlaying(canSpeak); }} className="rounded-full bg-[#F4E9D8] px-14 py-3.5 text-sm font-semibold uppercase tracking-[0.25em] text-ink shadow-lg hover:bg-white" data-testid="guide-start">Start</button>
-              <button onClick={() => go(1)} className="text-sm text-white/85 underline-offset-2 hover:underline" data-testid="guide-start-silent">Start without narration</button>
+              {canSpeak && <button onClick={() => go(1)} className="text-sm text-white/85 underline-offset-2 hover:underline" data-testid="guide-start-silent">Start without narration</button>}
             </div>
             {intro.credit && <p className="mt-6 text-[10px] text-white/60">Cover photo: {intro.credit.replace(/^Photo:\s*/, '')}</p>}
           </div>

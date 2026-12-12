@@ -1,9 +1,25 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
-export const APP_VERSION = '0.5.4';
+export const APP_VERSION = '0.6.0';
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.6.0',
+    date: 'December 11, 2026',
+    shipped: [
+      'New home page: a map of Bristol County with a dot for each of its 20 cities and towns. The town list comes from the Secretary of the Commonwealth, and the outlines from the US Census Bureau. Fairhaven is the one open town. It pulses, and tapping it flies in and drops a dot for each of its published places. Tap a place to see its photo and open its story. The other 19 towns show as "coming soon" and lead nowhere yet.',
+      'A town turns on by itself once it has published places in Studio. Nothing is hard-coded per town.',
+      'Ideas taken from the two virtual-tour shots Denis sent: interactive dots that open into the next level, a side panel that follows what you picked, photo cards for each stop, and a clear way back out ("All of Bristol County").',
+      'The computer voices are switched off in the guided tour, since Denis found them poor. The tour runs silent until the recorded ElevenLabs narration is in.',
+      'The tour’s cover photo now has a text description for screen readers.',
+    ],
+    notYet: [
+      'ElevenLabs narration: waiting on the API key being added to Vercel as ELEVENLABS_API_KEY. After that, voice samples go to Denis to pick from.',
+      'The guided tour redesign (photo-first stage, bottom control bar, stop picker with photo cards) is the next release.',
+      'Studio tour-builder ideas from the editor shot (a strip of stops to reorder, star a cover, Play to preview) are not built yet.',
+    ],
+  },
   {
     version: '0.5.4',
     date: 'December 11, 2026',

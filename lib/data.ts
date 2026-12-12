@@ -10,6 +10,24 @@ export async function getCommunities() {
   return (data || []) as Community[];
 }
 
+export type RegionPlace = { id: string; name: string; slug: string; lat: number; lng: number; summary: string | null; featured_image_url: string | null; featured_image_alt: string | null; cat: string | null };
+export type RegionTown = Community & { places: RegionPlace[] };
+/** Towns shown on the county map: published communities that have at least one published place. */
+export async function getRegion() {
+  const sb = createPublicClient();
+  const towns = await getCommunities();
+  const out: RegionTown[] = [];
+  for (const t of towns) {
+    if (t.is_test) continue;
+    const { data } = await sb.from('places').select('id,name,slug,lat,lng,summary,featured_image_url,featured_image_alt,categories(name)')
+      .eq('community_id', t.id).eq('status', 'published').not('lat', 'is', null).order('name');
+    const places = ((data || []) as unknown as (Omit<RegionPlace, 'cat'> & { categories: { name: string } | null })[])
+      .map(({ categories, ...p }) => ({ ...p, cat: categories?.name || null }));
+    if (places.length) out.push({ ...t, places });
+  }
+  return out;
+}
+
 export async function getCommunity(slug: string) {
   const sb = createPublicClient();
   const { data } = await sb.from('communities').select('*').eq('slug', slug).maybeSingle();
