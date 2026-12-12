@@ -14,6 +14,8 @@ for (const vp of [{ width: 1280, height: 820, label: 'desktop' }, { width: 390, 
     ok(`[${vp.label}] Street level fills the stage`, ((await p.getByTestId('guide-street').boundingBox()).width) >= vp.width - 2);
     await p.getByTestId('mode-map').click();
     // The map fades in over 500 ms; wait for the fade to finish rather than a fixed delay.
+    // Headless Chromium can stall CSS transitions in a page that is not painting; a screenshot forces frames.
+    await p.waitForTimeout(700); await p.screenshot({ path: `/tmp/guide-map-${vp.label}.png` });
     await p.waitForFunction(() => getComputedStyle(document.querySelector('[data-testid=guide-map]').parentElement).opacity === '1', null, { timeout: 3000 }).catch(() => {});
     const mo = await p.evaluate(() => [getComputedStyle(document.querySelector('[data-testid=guide-map]').parentElement).opacity, document.querySelector('[data-testid=mode-map]').getAttribute('aria-pressed'), document.querySelector('[data-testid=guide-map] canvas')?.clientHeight || 0]);
     ok(`[${vp.label}] Map mode shows the map`, mo[0] === '1' && mo[2] > 100, `opacity ${mo[0]}, pressed ${mo[1]}, canvas ${mo[2]}px`);
