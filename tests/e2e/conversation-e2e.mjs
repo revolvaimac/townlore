@@ -25,11 +25,12 @@ for (const p of [v, a]) { p.setDefaultTimeout(30000); p.on('dialog', (d) => d.ac
 const mine = (t) => `[data-testid=comment]:has-text("${t}"), [data-testid=question]:has-text("${t}")`;
 // The live pages are cached for up to 60 s; author actions purge them, so reload until the change shows.
 async function waitLive(page, url, pred, label, tries = 12) {
-  for (let i = 0; i < tries; i++) { await page.goto(url + (url.includes('?') ? '&' : '?') + 'r=' + i, { waitUntil: 'networkidle' }); if (await pred()) return true; await page.waitForTimeout(5000); }
+  for (let i = 0; i < tries; i++) { await page.goto(url + (url.includes('?') ? '&' : '?') + 'r=' + i, { waitUntil: 'domcontentloaded' }); if (await pred()) return true; await page.waitForTimeout(5000); }
   ok(label, false, 'timed out'); return false;
 }
 async function post(page, url, mode, { name, body, stars }) {
-  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Number(document.querySelector('input[name=t]')?.value) > 0, null, { timeout: 30000 }); // hydrated
   await page.getByTestId(`mode-${mode}`).click();
   if (stars) await page.getByTestId(`star-${stars}`).click();
   if (name) await page.getByTestId('comment-name').fill(name);
@@ -42,10 +43,10 @@ async function post(page, url, mode, { name, body, stars }) {
 try {
   const areaUrl = `${LIVE}/${C}/areas/${AREA}`, placeUrl = `${LIVE}/${C}/places/${PLACE}`;
   // 1. Areas are public and linked.
-  await v.goto(`${LIVE}/${C}/areas`, { waitUntil: 'networkidle' });
+  await v.goto(`${LIVE}/${C}/areas`, { waitUntil: 'domcontentloaded' });
   ok('Areas page lists the published areas', (await v.getByTestId('area-item').count()) >= 10, `${await v.getByTestId('area-item').count()} areas`);
   ok('Areas link in the top menu', await v.getByTestId('nav-areas').isVisible());
-  await v.goto(areaUrl, { waitUntil: 'networkidle' });
+  await v.goto(areaUrl, { waitUntil: 'domcontentloaded' });
   ok('Area page shows its places', (await v.getByTestId('area-place').count()) > 0, `${await v.getByTestId('area-place').count()} places`);
   ok('Signed-out visitor sees no author tools', (await v.getByTestId('author-tags').count()) === 0 && (await v.getByTestId('author-banner').count()) === 0);
 
@@ -59,7 +60,7 @@ try {
   ok('Visitor comment is accepted and held for review', /comment will appear/.test(s3 || ''), s3);
 
   // 3. Pending posts are invisible: on the page and straight from the database API.
-  await v.goto(areaUrl + '?x=1', { waitUntil: 'networkidle' });
+  await v.goto(areaUrl + '?x=1', { waitUntil: 'domcontentloaded' });
   ok('Pending rating is not shown on the live page', (await v.locator(mine(RATE_TEXT)).count()) === 0);
   const leak = await rest(`comments?select=id,body,status&body=like.*${ts}*`);
   ok('Pending posts cannot be read through the database API', Array.isArray(leak) && leak.length === 0, JSON.stringify(leak).slice(0, 120));
@@ -72,8 +73,8 @@ try {
   await a.goto(`${LOCAL}/studio/login?next=/studio/${C}/comments`);
   await a.fill('#email', process.env.E2E_EMAIL); await a.fill('#password', process.env.E2E_PASSWORD);
   await a.click('button:has-text("Sign in")');
-  await a.waitForURL(`**/studio/${C}**`, { timeout: 45000 });
-  await a.goto(`${LOCAL}/studio/${C}/comments`, { waitUntil: 'networkidle' });
+  await a.waitForURL((u) => u.pathname.startsWith(`/studio/${C}`), { timeout: 45000, waitUntil: 'commit' });
+  await a.goto(`${LOCAL}/studio/${C}/comments`, { waitUntil: 'domcontentloaded' }); await a.waitForTimeout(3000);
   const qRate = a.locator(`[data-testid=queue-item]:has-text("${RATE_TEXT}")`), qQ = a.locator(`[data-testid=queue-item]:has-text("${Q_TEXT}")`), qSpam = a.locator(`[data-testid=queue-item]:has-text("${SPAM_TEXT}")`);
   ok('Studio queue shows the pending rating with its stars and area', (await qRate.count()) === 1 && /★★★★☆/.test(await qRate.textContent()) && /area/.test(await qRate.textContent()));
   ok('Studio queue shows the pending question', (await qQ.count()) === 1 && /Question/.test(await qQ.textContent()));
@@ -87,7 +88,7 @@ try {
   ok('Author rejects the spam comment', true);
 
   // 5. Author tools on the public page (local, signed in): own rating + note, and a tag.
-  await a.goto(`${LOCAL}/${C}/areas/${AREA}`, { waitUntil: 'networkidle' });
+  await a.goto(`${LOCAL}/${C}/areas/${AREA}`, { waitUntil: 'domcontentloaded' });
   await a.getByTestId('author-banner').waitFor();
   ok('Signed-in author sees author tools on the area page', await a.getByTestId('author-tags').isVisible());
   const s4 = await post(a, `${LOCAL}/${C}/areas/${AREA}`, 'rate', { body: AUTHOR_NOTE, stars: 5 });
@@ -114,16 +115,16 @@ try {
 } finally {
   // Clean up: delete every test post and the test tag (as the author).
   try {
-    await a.goto(`${LOCAL}/studio/${C}/comments?show=approved`, { waitUntil: 'networkidle' });
+    await a.goto(`${LOCAL}/studio/${C}/comments?show=approved`, { waitUntil: 'domcontentloaded' });
     for (const show of ['approved', 'rejected', 'pending']) {
-      await a.goto(`${LOCAL}/studio/${C}/comments?show=${show}`, { waitUntil: 'networkidle' });
+      await a.goto(`${LOCAL}/studio/${C}/comments?show=${show}`, { waitUntil: 'domcontentloaded' }); await a.waitForTimeout(3000);
       for (;;) {
         const it = a.locator(`[data-testid=queue-item]:has-text("${ts}")`).first();
         if (!(await it.count())) break;
         await it.locator('button:has-text("Delete")').click(); await it.waitFor({ state: 'detached', timeout: 30000 }).catch(() => {});
       }
     }
-    await a.goto(`${LOCAL}/${C}/areas/${AREA}`, { waitUntil: 'networkidle' });
+    await a.goto(`${LOCAL}/${C}/areas/${AREA}`, { waitUntil: 'domcontentloaded' });
     const rm = a.getByLabel(`Remove tag ${TAG}`); if (await rm.count()) { await rm.click(); await a.waitForTimeout(3000); }
     const left = await rest(`comments?select=id&or=(body.like.*${ts}*,reply.like.*${ts}*)`);
     ok('Cleanup: no test posts left in public view', left.length === 0);
