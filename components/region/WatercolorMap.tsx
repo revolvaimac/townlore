@@ -159,12 +159,15 @@ export function WatercolorMap({ towns }: { towns: ExplorerTown[] }) {
         <div className="relative">
           <div ref={scroller} className="overflow-x-auto overscroll-x-contain" data-testid="wc-scroller">
             <div className="relative w-[max(100%,calc(64svh*1.5))] lg:w-full">
+              {/* The painting itself, in black and white, is in the page from the start (no scripts needed). */}
+              <img src={ART_SRC} width={ART_SIZE.w} height={ART_SIZE.h} className="block h-auto w-full select-none" style={{ filter: 'grayscale(1)' }} draggable={false}
+                alt={`Illustrated watercolor map of the ${list.length} cities and towns of ${REGION.name}, Massachusetts, shown in black and white. Use the town list to open a town.`}
+                data-testid="wc-image" />
+              {/* Once scripts load, the canvas takes over on top of it and paints colour back in. */}
               <canvas ref={canvas} width={ART_SIZE.w} height={ART_SIZE.h} onPointerMove={onMove} onPointerLeave={() => setHover(null)} onClick={onClick}
-                className={`block h-auto w-full cursor-crosshair select-none transition-opacity duration-700 ${loaded ? 'opacity-100' : 'opacity-0'}`}
-                style={{ touchAction: 'pan-x pan-y' }} role="img"
-                aria-label={`Illustrated watercolor map of the ${list.length} cities and towns of ${REGION.name}, Massachusetts. Use the town list to open a town.`}
+                className={`absolute inset-0 block h-full w-full cursor-crosshair select-none ${loaded ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+                style={{ touchAction: 'pan-x pan-y' }} aria-hidden="true"
                 data-testid="wc-canvas" data-loaded={loaded ? '1' : '0'} />
-              {!loaded && <div className="absolute inset-0 grid place-items-center text-sm text-muted">Loading the map…</div>}
               {/* Outline of the hovered or chosen town, drawn over the painting */}
               <svg viewBox={`0 0 ${ART_SIZE.w} ${ART_SIZE.h}`} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
                 {list.map((t) => (t.name === sel || t.name === hover) && (
@@ -176,7 +179,7 @@ export function WatercolorMap({ towns }: { towns: ExplorerTown[] }) {
           </div>
           <div className="pointer-events-none absolute left-3 top-3 max-w-[70%] rounded-full bg-white/85 px-3 py-1.5 text-xs text-ink shadow-sm backdrop-blur transition-opacity duration-500 sm:text-sm"
             style={{ opacity: painted || sel ? 0 : 1 }} data-testid="wc-hint">
-            <span className="hidden sm:inline">Move across the map to bring it into colour. Click a town to open it.</span>
+            <span className="hidden sm:inline">Move across the map to bring it into colour. Click a town to open it.</span>{' '}
             <span className="sm:hidden">Tap a town to bring it into colour. Swipe to see the whole county.</span>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[11px] text-muted">
@@ -197,18 +200,23 @@ export function WatercolorMap({ towns }: { towns: ExplorerTown[] }) {
               <ul className="mt-2 space-y-2">
                 {liveTowns.map((t) => (
                   <li key={t.name}><button type="button" onClick={() => choose(t.name, true)} onMouseEnter={() => setHover(t.name)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(t.name)} onBlur={() => setHover(null)}
+                    aria-label={`${t.name}, open now: ${t.live!.places.length} places${t.live!.steward ? `, guide ${t.live!.steward.name}` : ''}. Show its card.`}
                     className="group flex w-full items-center gap-3 rounded-xl border border-line bg-white p-3 text-left hover:border-harbor" data-testid="wc-town-btn" data-live="1">
                     {t.live!.cover ? <img src={t.live!.cover} alt="" className="h-12 w-12 rounded-lg object-cover" /> : <span className="h-12 w-12 rounded-lg bg-sand" />}
                     <span className="flex-1"><span className="block font-serif text-xl text-ink group-hover:text-harbor">{t.name}</span><span className="text-xs text-muted">{t.live!.places.length} places{t.live!.steward ? ` · guide ${t.live!.steward.name}` : ''}</span></span>
                     <span className="text-harbor" aria-hidden="true">→</span>
-                  </button></li>
+                  </button>
+                  <span className="mt-1.5 flex gap-3 pl-1 text-sm">
+                    <Link href={`/${t.live!.slug}`} className="text-harbor underline-offset-2 hover:underline" data-testid="wc-quick-open">Open {t.name}</Link>
+                    <Link href={`/${t.live!.slug}/guide`} className="text-harbor underline-offset-2 hover:underline">▶ Guided tour</Link>
+                  </span></li>
                 ))}
               </ul>
               <h2 className="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-muted">Coming soon ({soonTowns.length})</h2>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {soonTowns.map((t) => (
                   <li key={t.name}><button type="button" onClick={() => choose(t.name, true)} onMouseEnter={() => setHover(t.name)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(t.name)} onBlur={() => setHover(null)}
-                    className="rounded-full border border-dashed border-line px-2.5 py-1 text-xs text-muted hover:border-harbor hover:text-ink" data-testid="wc-town-btn" data-live="0">{t.name}</button></li>
+                    aria-label={`${t.name}, coming soon`} className="rounded-full border border-dashed border-line px-2.5 py-1 text-xs text-muted hover:border-harbor hover:text-ink" data-testid="wc-town-btn" data-live="0">{t.name}</button></li>
                 ))}
               </ul>
               <p className="mt-6 text-[11px] leading-relaxed text-muted">All {list.length} cities and towns of {REGION.name}. {REGION.source}</p>

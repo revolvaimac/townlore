@@ -1,10 +1,19 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
-export const APP_VERSION = '0.8.0';
+export const APP_VERSION = '0.8.1';
 /** Date entries in America/New_York (Denis's time), not UTC. */
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.8.1',
+    date: 'December 11, 2026',
+    shipped: [
+      'The painting now appears straight away, in black and white, even on a slow connection or with scripts turned off. The colour effect is layered on top once the page has loaded.',
+      'Quick “Open Fairhaven” and “Guided tour” links sit under Fairhaven in the town list, and every town button has a clear name for screen readers.',
+      'Fixed the two map hints running together.',
+    ],
+  },
   {
     version: '0.8.0',
     date: 'December 11, 2026',

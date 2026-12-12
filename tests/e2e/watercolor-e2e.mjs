@@ -80,6 +80,27 @@ for (const vp of [{ viewport: { width: 1280, height: 860 }, label: 'desktop' }, 
   } catch (e) { ok(`[${L}] run`, false, e.message.split('\n')[0]); }
   await ctx.close();
 }
+// Without scripts (or before they load) the painting still shows, with a way into the open town.
+{
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, javaScriptEnabled: false }); const p = await ctx.newPage();
+  await p.goto(BASE + '/'); await p.waitForLoadState('load');
+  const im = await p.evaluate(() => { const i = document.querySelector('[data-testid=wc-image]'); return i ? [i.naturalWidth, i.getBoundingClientRect().height, i.alt.length] : null; });
+  ok('[no scripts] Painting shows without scripts', !!im && im[0] === 1536 && im[1] > 300 && im[2] > 20, JSON.stringify(im));
+  ok('[no scripts] No "Loading the map" placeholder', !(await p.content()).includes('Loading the map'));
+  ok('[no scripts] Open Fairhaven link works without scripts', (await p.getByTestId('wc-quick-open').getAttribute('href')) === '/fairhaven');
+  await ctx.close();
+}
+// On a slow connection the colour layer still arrives (never stuck).
+{
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } }); const p = await ctx.newPage();
+  await p.route('**/art/bristol-county-watercolor.jpg', async (r) => { await new Promise((z) => setTimeout(z, 4000)); await r.continue(); });
+  await p.goto(BASE + '/');
+  const early = await p.getByTestId('wc-image').isVisible();
+  await p.waitForSelector('[data-testid=wc-canvas][data-loaded="1"]', { timeout: 30000 }).then(() => true, () => false).then((v) => ok('[slow] Colour layer arrives after a 4 s image delay', early && v, `image shown early: ${early}`));
+  const hint = await p.getByTestId('wc-hint').innerText();
+  ok('[slow] Hint lines are separated', !/it\.Tap/.test(hint), hint.replace(/\n/g, ' | '));
+  await ctx.close();
+}
 await b.close();
 console.log(`\n${res.filter(Boolean).length}/${res.length} passed`);
 process.exit(res.every(Boolean) ? 0 : 1);
