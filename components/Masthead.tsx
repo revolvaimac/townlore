@@ -17,10 +17,19 @@ export function Masthead({ community, active }: { community?: { slug: string; na
         <nav className="ml-auto flex items-center gap-1 text-sm" aria-label="Primary">
           {community ? (
             <>
-              <Link href={`/${community.slug}`} className={`rounded px-3 py-1.5 ${active === 'explore' ? 'bg-sand text-ink' : 'text-muted hover:text-ink'}`}>Explore</Link>
-              <Link href={`/${community.slug}/stories`} className={`rounded px-3 py-1.5 ${active === 'stories' ? 'bg-sand text-ink' : 'text-muted hover:text-ink'}`}>Stories</Link>
-              <Link href={`/${community.slug}/areas`} className={`rounded px-3 py-1.5 ${active === 'areas' ? 'bg-sand text-ink' : 'text-muted hover:text-ink'}`} data-testid="nav-areas">Areas</Link>
-              <Link href={`/${community.slug}/guide`} className="ml-1 rounded-full bg-harbor px-3 py-1.5 text-white hover:bg-harborDark" data-testid="nav-guide">▶ Tour</Link>
+              {/* Phones: one menu button so the bar never runs off the screen. */}
+              <details className="relative sm:hidden" data-testid="nav-menu">
+                <summary className="cursor-pointer list-none rounded px-3 py-1.5 text-muted hover:text-ink [&::-webkit-details-marker]:hidden">Menu ▾</summary>
+                <div className="absolute right-0 top-full z-40 mt-1 flex w-44 flex-col rounded-lg border border-line bg-paper p-1 shadow-lg">
+                  <Link href={`/${community.slug}`} className="rounded px-3 py-2 hover:bg-sand">Explore</Link>
+                  <Link href={`/${community.slug}/stories`} className="rounded px-3 py-2 hover:bg-sand">Stories</Link>
+                  <Link href={`/${community.slug}/areas`} className="rounded px-3 py-2 hover:bg-sand">Areas</Link>
+                </div>
+              </details>
+              <Link href={`/${community.slug}`} className={`hidden rounded px-3 py-1.5 sm:inline ${active === 'explore' ? 'bg-sand text-ink' : 'text-muted hover:text-ink'}`}>Explore</Link>
+              <Link href={`/${community.slug}/stories`} className={`hidden rounded px-3 py-1.5 sm:inline ${active === 'stories' ? 'bg-sand text-ink' : 'text-muted hover:text-ink'}`}>Stories</Link>
+              <Link href={`/${community.slug}/areas`} className={`hidden rounded px-3 py-1.5 sm:inline ${active === 'areas' ? 'bg-sand text-ink' : 'text-muted hover:text-ink'}`} data-testid="nav-areas">Areas</Link>
+              <Link href={`/${community.slug}/guide`} className="ml-1 whitespace-nowrap rounded-full bg-harbor px-3 py-1.5 text-white hover:bg-harborDark" data-testid="nav-guide">▶ Tour</Link>
             </>
           ) : (
             <Link href="/#towns" className="rounded px-3 py-1.5 text-muted hover:text-ink">Towns</Link>

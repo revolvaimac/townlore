@@ -1,10 +1,15 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
-export const APP_VERSION = '0.9.0';
+export const APP_VERSION = '0.9.1';
 /** Date entries in America/New_York (Denis's time), not UTC. */
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.9.1',
+    date: 'December 12, 2026',
+    shipped: ['On phones, Explore, Stories and Areas now sit under one Menu button next to Tour, so the top bar fits the screen instead of making the page slide sideways.'],
+  },
   {
     version: '0.9.0',
     date: 'December 12, 2026',
