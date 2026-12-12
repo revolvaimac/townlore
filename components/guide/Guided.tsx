@@ -138,8 +138,8 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
   const showMap = mode === 'map' || step === end;
   useEffect(() => { if (showMap) setTimeout(() => map.current?.resize(), 50); }, [showMap]);
   const fullscreen = () => { const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen?.(); else d.requestFullscreen?.().catch(() => {}); };
-  const ModeBtn = ({ id, label, icon }: { id: 'photo' | 'street' | 'map'; label: string; icon: string }) => (
-    <button onClick={() => setMode(id)} aria-pressed={mode === id} aria-label={label} title={label} data-testid={`mode-${id}`}
+  const modeBtn = (id: 'photo' | 'street' | 'map', label: string, icon: string) => (
+    <button key={id} onClick={() => setMode(id)} aria-pressed={mode === id} aria-label={label} title={label} data-testid={`mode-${id}`}
       className={`flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-semibold ${mode === id ? 'bg-[#F4E9D8] text-ink' : 'text-white/85 hover:bg-white/15'}`}>
       <span aria-hidden className="text-sm">{icon}</span><span className="hidden md:inline">{label}</span>
     </button>
@@ -296,9 +296,9 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
       {/* View switch: in the bottom bar on wide screens, top right on phones */}
       {ch && (
         <div className="absolute right-2 top-14 z-50 flex items-center gap-0.5 rounded-full bg-[#141b21]/90 p-1 text-white shadow-lg backdrop-blur sm:bottom-3 sm:left-1/2 sm:right-auto sm:top-auto sm:-translate-x-1/2 sm:bg-white/5 sm:shadow-none" role="group" aria-label="View" data-testid="guide-modes">
-          <ModeBtn id="photo" label="Photo" icon="▣" />
-          <ModeBtn id="street" label="Street level" icon="◎" />
-          <ModeBtn id="map" label="Map" icon="⌖" />
+          {modeBtn('photo', 'Photo', '▣')}
+          {modeBtn('street', 'Street level', '◎')}
+          {modeBtn('map', 'Map', '⌖')}
         </div>
       )}
 
