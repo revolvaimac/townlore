@@ -1,9 +1,17 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
-export const APP_VERSION = '0.7.0';
+export const APP_VERSION = '0.7.1';
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.7.1',
+    date: 'December 12, 2026',
+    shipped: [
+      'Tour: the photo credit no longer sits on top of the “Narrated by George” line at the bottom right.',
+    ],
+    notYet: ['Ideas from the tour-editor shot (a scene strip and hotspot pop-ups in Studio) are not built yet.'],
+  },
   {
     version: '0.7.0',
     date: 'December 11, 2026',

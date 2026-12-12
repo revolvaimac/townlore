@@ -162,7 +162,7 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
             <img src={ch.image} alt={ch.imageAlt || ch.name} className="guide-kenburns h-full w-full object-cover" data-testid="guide-photo" />
           ) : <div className="grid h-full w-full place-items-center bg-[#2a3640] text-white/60">No photo yet for this stop</div>}
           {mode === 'photo' && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/40" />}
-          {mode === 'photo' && ch.credit && <p className="absolute bottom-[4.6rem] right-3 z-10 max-w-[60%] text-right text-[10px] text-white/70 drop-shadow">{ch.credit}</p>}
+          {mode === 'photo' && ch.credit && <p className="absolute bottom-[5.6rem] right-3 z-10 max-w-[60%] text-right text-[10px] text-white/70 drop-shadow">{ch.credit}</p>}
         </div>
       )}
 
