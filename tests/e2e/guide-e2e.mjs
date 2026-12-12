@@ -12,9 +12,11 @@ for (const vp of [{ width: 1280, height: 820, label: 'desktop' }, { width: 390, 
     ok(`[${vp.label}] Control bar shows the stop name`, (await p.getByTestId('guide-picker-btn').textContent()).length > 3);
     await p.getByTestId('mode-street').click(); await p.getByTestId('guide-street').waitFor();
     ok(`[${vp.label}] Street level fills the stage`, ((await p.getByTestId('guide-street').boundingBox()).width) >= vp.width - 2);
-    await p.getByTestId('mode-map').click(); await p.waitForTimeout(800);
-    const mo = await p.evaluate(() => getComputedStyle(document.querySelector('[data-testid=guide-map]').parentElement).opacity);
-    ok(`[${vp.label}] Map mode shows the map`, mo === '1', `opacity ${mo}`);
+    await p.getByTestId('mode-map').click();
+    // The map fades in over 500 ms; wait for the fade to finish rather than a fixed delay.
+    await p.waitForFunction(() => getComputedStyle(document.querySelector('[data-testid=guide-map]').parentElement).opacity === '1', null, { timeout: 3000 }).catch(() => {});
+    const mo = await p.evaluate(() => [getComputedStyle(document.querySelector('[data-testid=guide-map]').parentElement).opacity, document.querySelector('[data-testid=mode-map]').getAttribute('aria-pressed'), document.querySelector('[data-testid=guide-map] canvas')?.clientHeight || 0]);
+    ok(`[${vp.label}] Map mode shows the map`, mo[0] === '1' && mo[2] > 100, `opacity ${mo[0]}, pressed ${mo[1]}, canvas ${mo[2]}px`);
     await p.getByTestId('mode-photo').click();
     await p.getByTestId('guide-picker-btn').click(); await p.getByTestId('guide-picker').waitFor();
     const cards = await p.getByTestId('guide-picker-card').count();
