@@ -1,9 +1,17 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
-export const APP_VERSION = '0.6.0';
+export const APP_VERSION = '0.6.1';
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.6.1',
+    date: 'December 11, 2026',
+    shipped: [
+      'Fixed: in 0.6.0, after you opened Fairhaven on the county map, its place dots all bunched up in the map’s top-left corner instead of sitting on their places. They now sit on their places and pop in one by one.',
+      'Fairhaven’s Census outline fades as you zoom in, so the harbor is no longer shaded over. Also fixed "1 stories".',
+    ],
+  },
   {
     version: '0.6.0',
     date: 'December 11, 2026',

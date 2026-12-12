@@ -17,6 +17,10 @@ for (const vp of [{ width: 1280, height: 860, label: 'desktop' }, { width: 390, 
     await p.getByTestId('town-dot-live').first().click(); await p.getByTestId('town-live').waitFor(); await p.waitForTimeout(2000);
     const pois = await p.getByTestId('poi-dot').count(), listed = await p.getByTestId('town-place').count();
     ok(`[${vp.label}] Live town drops its place dots`, pois > 0 && pois === listed, `${pois} dots, ${listed} listed`);
+    const boxes = await p.getByTestId('poi-dot').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y)]; }));
+    const mb = await p.getByTestId('county-map').boundingBox();
+    const inside = boxes.filter(([x, y]) => x > mb.x + 5 && y > mb.y + 5 && x < mb.x + mb.width && y < mb.y + mb.height).length;
+    ok(`[${vp.label}] Place dots sit at their own spots on the map`, new Set(boxes.map(String)).size === boxes.length && inside === boxes.length, `${inside}/${boxes.length} inside, ${new Set(boxes.map(String)).size} distinct`);
     ok(`[${vp.label}] URL has ?town=`, p.url().includes('town=fairhaven'), p.url().replace(BASE, ''));
     await p.getByTestId('town-place').first().click(); await p.getByTestId('poi-popup').waitFor({ timeout: 8000 });
     const href = await p.getByTestId('poi-popup').getAttribute('href');

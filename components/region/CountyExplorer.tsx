@@ -53,7 +53,7 @@ export function CountyExplorer({ towns }: { towns: ExplorerTown[] }) {
           const liveNames = new Set(towns.map((t) => norm(t.name)));
           gj.features.forEach((f: GeoJSON.Feature) => { (f.properties as Record<string, unknown>).live = liveNames.has(norm(String(f.properties?.name))); });
           m.addSource('towns', { type: 'geojson', data: gj });
-          m.addLayer({ id: 'town-fill', type: 'fill', source: 'towns', paint: { 'fill-color': ['case', ['get', 'live'], '#2F5D7C', '#B9CBD6'], 'fill-opacity': ['case', ['get', 'live'], 0.16, 0.06] } });
+          m.addLayer({ id: 'town-fill', type: 'fill', source: 'towns', paint: { 'fill-color': ['case', ['get', 'live'], '#2F5D7C', '#B9CBD6'], 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 9, ['case', ['get', 'live'], 0.16, 0.06], 12, ['case', ['get', 'live'], 0.05, 0.02]] } });
           m.addLayer({ id: 'town-line', type: 'line', source: 'towns', paint: { 'line-color': ['case', ['get', 'live'], '#2F5D7C', '#8FA6B5'], 'line-width': ['case', ['get', 'live'], 1.8, 0.8], 'line-opacity': 0.8 } });
         }
       } catch { /* outlines are optional */ }
@@ -97,8 +97,10 @@ export function CountyExplorer({ towns }: { towns: ExplorerTown[] }) {
     if (t.places.length > 1) m.fitBounds(b, { padding: { top: 80, bottom: 80, left: 80, right: 80 }, maxZoom: 15, duration: 1400 });
     else m.flyTo({ center: [t.lng, t.lat], zoom: t.zoom, duration: 1400 });
     placeMarkers.current = t.places.map((p, i) => {
+      // Maplibre positions the marker element with a transform, so the animated dot is an inner span.
       const d = document.createElement('button');
-      d.type = 'button'; d.className = 'poi-dot'; d.style.animationDelay = `${300 + i * 90}ms`;
+      d.type = 'button'; d.className = 'poi-dot';
+      const inner = document.createElement('span'); inner.className = 'poi-dot-in'; inner.style.animationDelay = `${300 + i * 90}ms`; d.appendChild(inner);
       d.setAttribute('aria-label', p.name); d.setAttribute('data-testid', 'poi-dot'); d.dataset.id = p.id;
       d.addEventListener('click', (e) => { e.stopPropagation(); openPlace(t, p); });
       d.addEventListener('mouseenter', () => setHoverPlace(p.id)); d.addEventListener('mouseleave', () => setHoverPlace(null));
@@ -151,7 +153,7 @@ export function CountyExplorer({ towns }: { towns: ExplorerTown[] }) {
               {dots.filter((d) => d.live).map((d) => (
                 <li key={d.name}><button type="button" onClick={() => setSel(d)} className="group flex w-full items-center gap-3 rounded-xl border border-line bg-white p-3 text-left hover:border-harbor" data-testid="town-open">
                   {d.live!.cover ? <img src={d.live!.cover} alt="" className="h-14 w-14 rounded-lg object-cover" /> : <span className="h-14 w-14 rounded-lg bg-sand" />}
-                  <span className="flex-1"><span className="block font-serif text-xl text-ink group-hover:text-harbor">{d.name}</span><span className="text-xs text-muted">{d.live!.places.length} places{d.live!.storyCount ? ` · ${d.live!.storyCount} stories` : ''}{d.live!.steward ? ` · guide ${d.live!.steward.name}` : ''}</span></span>
+                  <span className="flex-1"><span className="block font-serif text-xl text-ink group-hover:text-harbor">{d.name}</span><span className="text-xs text-muted">{d.live!.places.length} places{d.live!.storyCount ? ` · ${d.live!.storyCount} ${d.live!.storyCount === 1 ? 'story' : 'stories'}` : ''}{d.live!.steward ? ` · guide ${d.live!.steward.name}` : ''}</span></span>
                   <span className="text-harbor">→</span>
                 </button></li>
               ))}
