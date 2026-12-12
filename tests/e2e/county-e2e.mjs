@@ -6,7 +6,7 @@ const b = await chromium.launch();
 for (const vp of [{ width: 1280, height: 860, label: 'desktop' }, { width: 390, height: 844, label: 'phone' }]) {
   const p = await (await b.newContext({ viewport: vp })).newPage();
   try {
-    await p.goto(BASE + '/'); await p.getByTestId('county-map').waitFor(); await p.waitForTimeout(3500);
+    await p.goto(BASE + '/county'); await p.getByTestId('county-map').waitFor(); await p.waitForTimeout(3500);
     const live = await p.getByTestId('town-dot-live').count(), soon = await p.getByTestId('town-dot-soon').count();
     ok(`[${vp.label}] 20 town dots (1 live)`, live + soon === 20 && live >= 1, `${live} live, ${soon} soon`);
     const outlines = await p.evaluate(async () => (await fetch('/geo/bristol-county-towns.json')).ok);
@@ -26,7 +26,7 @@ for (const vp of [{ width: 1280, height: 860, label: 'desktop' }, { width: 390, 
     const href = await p.getByTestId('poi-popup').getAttribute('href');
     const r = await p.request.get(BASE + href); ok(`[${vp.label}] Place popup links to a live page`, r.status() === 200, `${href} → ${r.status()}`);
     await p.screenshot({ path: `/tmp/county-${vp.label}.png` });
-    await p.goto(BASE + '/?town=fairhaven'); await p.getByTestId('town-live').waitFor({ timeout: 15000 });
+    await p.goto(BASE + '/county?town=fairhaven'); await p.getByTestId('town-live').waitFor({ timeout: 15000 });
     ok(`[${vp.label}] Deep link opens the town`, true);
     const g = await p.request.get(BASE + '/fairhaven/guide'); const gh = await g.text();
     ok(`[${vp.label}] Tour has no device-voice option`, g.status() === 200 && !gh.includes('Start without narration'));

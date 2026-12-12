@@ -1,10 +1,25 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
-export const APP_VERSION = '0.7.1';
+export const APP_VERSION = '0.8.0';
 /** Date entries in America/New_York (Denis's time), not UTC. */
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.8.0',
+    date: 'December 11, 2026',
+    shipped: [
+      'New home page: the watercolor map of Bristol County that Denis supplied, used as is. It starts in black and white. Moving the mouse paints colour back in wherever it goes, and clicking a town floods that town with colour.',
+      'Every one of the 20 painted towns is clickable. Fairhaven opens its own page and guided tour; the other 19 say “coming soon”. A town goes live on its own once it has published places.',
+      'On phones, tap a town to bring it into colour and see its card; swipe sideways to see the whole county.',
+      'The town list beside the map works with a keyboard and screen reader, and a button shows the whole map in colour at once.',
+      'The accurate county map with real town outlines is still there, at /county, linked under the painting.',
+    ],
+    notYet: [
+      'The painting is 1536 × 1024 pixels, so it looks a little soft on large or high-resolution screens. A larger original file would fix that.',
+      'The painting is illustrative, not to scale; the town hotspots were traced by hand from its outlines.',
+    ],
+  },
   {
     version: '0.7.1',
     date: 'December 11, 2026',
