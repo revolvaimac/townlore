@@ -10,7 +10,7 @@ export const STORY_FIELDS = [
   'historical_dates', 'sources', 'seo_title', 'seo_description', 'is_featured', 'tags', 'gallery', 'videos', 'start_place_id',
   'start_note', 'distance_text', 'duration_text', 'route_confirmed',
 ] as const;
-export const AREA_FIELDS = ['name', 'slug', 'description', 'color', 'geojson', 'extent', 'source_note', 'boundary_note', 'is_official', 'sort_order'] as const;
+export const AREA_FIELDS = ['name', 'slug', 'description', 'color', 'geojson', 'extent', 'source_note', 'boundary_note', 'is_official', 'sort_order', 'tags'] as const;
 
 export type Kind = 'place' | 'story' | 'neighborhood';
 export const TABLE: Record<Kind, 'places' | 'stories' | 'neighborhoods'> = { place: 'places', story: 'stories', neighborhood: 'neighborhoods' };

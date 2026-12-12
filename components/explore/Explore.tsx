@@ -312,7 +312,7 @@ export default function Explore({ community, categories, neighborhoods, places, 
               <button key={n.id} className="chip" aria-pressed={selectedNb === n.id} onClick={() => setSelectedNb(selectedNb === n.id ? null : n.id)}>{n.name}</button>
             ))}
           </div>
-          {selectedNb && <p className="mt-2 text-xs text-muted">{nbById[selectedNb]?.is_official ? 'Official boundary.' : (nbById[selectedNb]?.boundary_note || 'Approximate community area.')}</p>}
+          {selectedNb && <p className="mt-2 text-xs text-muted">{nbById[selectedNb]?.is_official ? 'Official boundary.' : (nbById[selectedNb]?.boundary_note || 'Approximate community area.')} <Link href={`/${community.slug}/areas/${nbById[selectedNb]?.slug}`} className="text-harbor hover:underline" data-testid="area-page-link">Open {nbById[selectedNb]?.name}: places, questions and ratings →</Link></p>}
         </section>
       )}
       {stories.length > 1 && (

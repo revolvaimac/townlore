@@ -20,7 +20,7 @@ export function PlaceView({ c, p, cat, area, stories, nearby, url, children }:
     <main className="mx-auto max-w-3xl px-4 py-10" data-testid="place-view">
       <Link href={`/${c.slug}?place=${p.slug}`} className="text-sm text-harbor hover:underline">← Back to the map</Link>
       <p className="mt-6 flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em]" style={{ color: cat?.color }}>
-        {cat && <Icon name={cat.icon} size={14} />}{cat?.name}{area && <Link href={`/${c.slug}?area=${area.slug}`} className="text-muted hover:underline">· {area.name}</Link>}
+        {cat && <Icon name={cat.icon} size={14} />}{cat?.name}{area && <Link href={`/${c.slug}/areas/${area.slug}`} className="text-muted hover:underline" data-testid="place-area-link">· {area.name}</Link>}
       </p>
       <h1 className="mt-2 font-serif text-4xl leading-tight text-ink sm:text-5xl">{p.name}</h1>
       {p.why_stop && <p className="mt-3 font-serif text-xl italic text-ink/80" data-testid="why-stop">{p.why_stop}</p>}

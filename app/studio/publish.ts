@@ -94,7 +94,7 @@ function areaData(f: FormData) {
   return {
     name: str(f, 'name'), slug: str(f, 'slug'), description: str(f, 'description'), color: str(f, 'color') || '#B9CBD6', geojson, extent,
     source_note: str(f, 'source_note'), boundary_note: str(f, 'boundary_note') || 'Approximate visitor area.', is_official: bool(f, 'is_official'),
-    sort_order: num(f, 'sort_order') ?? 100,
+    sort_order: num(f, 'sort_order') ?? 100, tags: tagsOf(f),
   };
 }
 

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Wordmark } from './Icon';
 import { VersionPill } from './VersionPill';
 
-export function Masthead({ community, active }: { community?: { slug: string; name: string }; active?: 'explore' | 'stories' }) {
+export function Masthead({ community, active }: { community?: { slug: string; name: string }; active?: 'explore' | 'stories' | 'areas' }) {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-4 px-4">
@@ -19,6 +19,7 @@ export function Masthead({ community, active }: { community?: { slug: string; na
             <>
               <Link href={`/${community.slug}`} className={`rounded px-3 py-1.5 ${active === 'explore' ? 'bg-sand text-ink' : 'text-muted hover:text-ink'}`}>Explore</Link>
               <Link href={`/${community.slug}/stories`} className={`rounded px-3 py-1.5 ${active === 'stories' ? 'bg-sand text-ink' : 'text-muted hover:text-ink'}`}>Stories</Link>
+              <Link href={`/${community.slug}/areas`} className={`rounded px-3 py-1.5 ${active === 'areas' ? 'bg-sand text-ink' : 'text-muted hover:text-ink'}`} data-testid="nav-areas">Areas</Link>
               <Link href={`/${community.slug}/guide`} className="ml-1 rounded-full bg-harbor px-3 py-1.5 text-white hover:bg-harborDark" data-testid="nav-guide">▶ Tour</Link>
             </>
           ) : (

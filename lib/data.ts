@@ -65,10 +65,48 @@ export async function getStory(communityId: string, slug: string) {
   return data as unknown as Story | null;
 }
 
-export async function getComments(target: { place_id?: string; story_id?: string }) {
+export type Target = { place_id?: string; story_id?: string; neighborhood_id?: string; community_id?: string };
+export type Post = {
+  id: string; kind: 'comment' | 'question'; author_name: string; body: string | null; rating: number | null; is_author: boolean;
+  reply: string | null; reply_name: string | null; replied_at: string | null; created_at: string;
+};
+const POST_COLS = 'id,kind,author_name,body,rating,is_author,reply,reply_name,replied_at,created_at';
+
+/** Approved posts on one target. Pending and rejected posts are never readable by visitors (RLS). */
+export async function getConversation(t: Target) {
   const sb = createPublicClient();
-  let q = sb.from('comments').select('id,author_name,body,created_at').eq('status', 'approved').order('created_at', { ascending: true }).limit(200);
-  q = target.place_id ? q.eq('place_id', target.place_id) : q.eq('story_id', target.story_id!);
+  let q = sb.from('comments').select(POST_COLS).eq('status', 'approved').order('created_at', { ascending: true }).limit(300);
+  if (t.place_id) q = q.eq('place_id', t.place_id);
+  else if (t.story_id) q = q.eq('story_id', t.story_id);
+  else if (t.neighborhood_id) q = q.eq('neighborhood_id', t.neighborhood_id);
+  else q = q.eq('community_id', t.community_id!).is('place_id', null).is('story_id', null).is('neighborhood_id', null);
   const { data } = await q;
-  return (data || []) as { id: string; author_name: string; body: string; created_at: string }[];
+  return (data || []) as Post[];
+}
+
+/** Average visitor rating per target id, for lists. */
+export async function getRatings(communityId: string) {
+  const sb = createPublicClient();
+  const { data } = await sb.from('comments').select('place_id,neighborhood_id,rating').eq('community_id', communityId)
+    .eq('status', 'approved').eq('is_author', false).not('rating', 'is', null).limit(5000);
+  const acc: Record<string, { sum: number; n: number }> = {};
+  for (const r of (data || []) as { place_id: string | null; neighborhood_id: string | null; rating: number }[]) {
+    const k = r.place_id || r.neighborhood_id; if (!k) continue;
+    (acc[k] ||= { sum: 0, n: 0 }); acc[k].sum += r.rating; acc[k].n += 1;
+  }
+  return Object.fromEntries(Object.entries(acc).map(([k, v]) => [k, { avg: v.sum / v.n, n: v.n }]));
+}
+
+export async function getAreas(communityId: string) {
+  const sb = createPublicClient();
+  const { data } = await sb.from('neighborhoods').select('*').eq('community_id', communityId).eq('approval_status', 'published').order('sort_order');
+  return (data || []) as (Neighborhood & { tags: string[] })[];
+}
+
+export async function getAreaPlaces(communityId: string, areaId: string) {
+  const sb = createPublicClient();
+  const { data } = await sb.from('places').select('id,slug,name,summary,featured_image_url,featured_image_alt,neighborhood_id,extra_area_ids')
+    .eq('community_id', communityId).eq('status', 'published').not('lat', 'is', null)
+    .or(`neighborhood_id.eq.${areaId},extra_area_ids.cs.{${areaId}}`).order('name');
+  return (data || []) as { id: string; slug: string; name: string; summary: string | null; featured_image_url: string | null; featured_image_alt: string | null }[];
 }
