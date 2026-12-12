@@ -28,7 +28,10 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
   const [playing, setPlaying] = useState(false);
   const [captions, setCaptions] = useState(true);
   const [caption, setCaption] = useState('');
-  const [street, setStreet] = useState(false);
+  const [mode, setMode] = useState<'photo' | 'street' | 'map'>('photo');
+  const [picker, setPicker] = useState(false);
+  const [q, setQ] = useState('');
+  const [cat, setCat] = useState<string | null>(null);
   const [canSpeak, setCanSpeak] = useState(false);
   const playingRef = useRef(playing); playingRef.current = playing;
   const end = chapters.length + 1;
@@ -64,7 +67,6 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
   useEffect(() => {
     const m = map.current;
     markers.current.forEach((d, i) => d.classList.toggle('is-active', i + 1 === step));
-    setStreet(false);
     if (typeof window !== 'undefined') window.history.replaceState(null, '', step ? `${base}/${step}` : base);
     if (!m) return;
     const fly = () => {
@@ -130,32 +132,46 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
 
   const progress = useMemo(() => (step / end) * 100, [step, end]);
 
+  const next = ch && step < chapters.length ? chapters[step] : null;
+  const cats = useMemo(() => Array.from(new Set(chapters.map((c) => c.eyebrow).filter(Boolean))) as string[], [chapters]);
+  const found = chapters.map((c, i) => ({ c, n: i + 1 })).filter(({ c }) => (!cat || c.eyebrow === cat) && (!q.trim() || c.name.toLowerCase().includes(q.trim().toLowerCase())));
+  const showMap = mode === 'map' || step === end;
+  useEffect(() => { if (showMap) setTimeout(() => map.current?.resize(), 50); }, [showMap]);
+  const fullscreen = () => { const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen?.(); else d.requestFullscreen?.().catch(() => {}); };
+  const ModeBtn = ({ id, label, icon }: { id: 'photo' | 'street' | 'map'; label: string; icon: string }) => (
+    <button onClick={() => setMode(id)} aria-pressed={mode === id} aria-label={label} title={label} data-testid={`mode-${id}`}
+      className={`flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-semibold ${mode === id ? 'bg-[#F4E9D8] text-ink' : 'text-white/85 hover:bg-white/15'}`}>
+      <span aria-hidden className="text-sm">{icon}</span><span className="hidden md:inline">{label}</span>
+    </button>
+  );
+
   return (
     <div className="fixed inset-0 overflow-hidden bg-ink text-ink" data-testid="guide">
-      <div className="absolute inset-0"><div ref={el} className="h-full w-full" aria-label="Map" /></div>
-
-      {/* Top bar */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-3 bg-gradient-to-b from-black/55 to-transparent px-4 py-3 text-white">
-        <Link href={exitHref} className="pointer-events-auto rounded-full bg-white/15 px-3 py-1.5 text-sm backdrop-blur hover:bg-white/25" data-testid="guide-exit">← Exit to map</Link>
-        <span className="truncate font-serif text-lg drop-shadow">{intro.title}</span>
-        <VersionPill className="pointer-events-auto ml-auto" />
+      {/* Map: always mounted so it can fly; shown in Map mode */}
+      <div className={`absolute inset-0 transition-opacity duration-500 ${showMap ? 'opacity-100' : 'pointer-events-none opacity-0'}`} aria-hidden={!showMap}>
+        <div ref={el} className="h-full w-full" aria-label="Map" data-testid="guide-map" />
       </div>
 
-      {/* Chapter rail */}
-      <nav className="absolute left-2 top-1/2 z-20 -translate-y-1/2" aria-label="Chapters" data-testid="guide-rail">
-        <ol className="flex flex-col gap-1 rounded-2xl bg-black/45 p-1 backdrop-blur">
-          {[{ n: 0, mark: 'Intro', label: 'Introduction' }, ...chapters.map((c, i) => ({ n: i + 1, mark: String(i + 1), label: c.name })), { n: end, mark: 'End', label: 'The end' }].map((r) => {
-            const on = step === r.n;
-            return (
-              <li key={r.n}><button onClick={() => go(r.n)} aria-current={on ? 'step' : undefined} title={r.label}
-                className={`group flex items-center gap-2 rounded-full pr-2 text-left text-xs ${on ? 'bg-white text-ink' : 'text-white hover:bg-white/20'}`} data-testid={r.n > 0 && r.n < end ? 'rail-step' : undefined}>
-                <span className={`grid h-8 min-w-8 place-items-center rounded-full px-1 font-semibold ${r.mark.length > 2 ? 'text-[10px] uppercase tracking-wide' : ''}`}>{r.mark}</span>
-                <span className={`max-w-[11rem] truncate ${on ? 'inline' : 'hidden lg:inline'}`} data-testid="rail-label">{r.label}</span>
-              </button></li>
-            );
-          })}
-        </ol>
-      </nav>
+      {/* Stage: the stop itself, full screen */}
+      {ch && !showMap && (
+        <div key={`${ch.slug}-${mode}`} className="guide-stage absolute inset-0" data-testid="guide-stage">
+          {mode === 'street' ? (
+            <iframe title={`Street-level view near ${ch.name}`} src={streetViewEmbedUrl(ch.lat, ch.lng)} className="h-full w-full bg-ink" allowFullScreen referrerPolicy="no-referrer-when-downgrade" data-testid="guide-street" />
+          ) : ch.image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={ch.image} alt={ch.imageAlt || ch.name} className="guide-kenburns h-full w-full object-cover" data-testid="guide-photo" />
+          ) : <div className="grid h-full w-full place-items-center bg-[#2a3640] text-white/60">No photo yet for this stop</div>}
+          {mode === 'photo' && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/40" />}
+          {mode === 'photo' && ch.credit && <p className="absolute bottom-[4.6rem] right-3 z-10 max-w-[60%] text-right text-[10px] text-white/70 drop-shadow">{ch.credit}</p>}
+        </div>
+      )}
+
+      {/* Top bar */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center gap-3 bg-gradient-to-b from-black/60 to-transparent px-4 py-3 text-white">
+        <Link href={exitHref} className="pointer-events-auto rounded-full bg-white/15 px-3 py-1.5 text-sm backdrop-blur hover:bg-white/25" data-testid="guide-exit">← Exit</Link>
+        <span className="truncate font-serif text-lg drop-shadow">{intro.title}{ch ? <span className="hidden text-white/70 sm:inline"> · stop {step} of {chapters.length}</span> : null}</span>
+        <VersionPill className="pointer-events-auto ml-auto" />
+      </div>
 
       {/* Intro: cinematic cover */}
       {step === 0 && (
@@ -191,24 +207,11 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
         </div>
       )}
 
-      {/* Chapter card */}
+      {/* Story card */}
       {ch && (
-        <article key={ch.slug} className="guide-card absolute inset-x-0 bottom-0 z-20 max-h-[62vh] overflow-y-auto rounded-t-2xl bg-paper shadow-2xl sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-16 sm:max-h-[calc(100vh-9rem)] sm:w-[400px] sm:rounded-2xl" data-testid="guide-card">
-          <div className="relative">
-            {street ? (
-              <iframe title={`Street-level view near ${ch.name}`} src={streetViewEmbedUrl(ch.lat, ch.lng)} className="aspect-[4/3] w-full rounded-t-2xl bg-sand" allowFullScreen referrerPolicy="no-referrer-when-downgrade" data-testid="guide-street" />
-            ) : ch.image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={ch.image} alt={ch.imageAlt || ch.name} className="aspect-[4/3] w-full rounded-t-2xl object-cover" data-testid="guide-photo" />
-            ) : <div className="aspect-[4/3] w-full rounded-t-2xl bg-sand" />}
-            <div className="absolute left-3 top-3 flex gap-1 rounded-full bg-black/55 p-1 text-xs text-white backdrop-blur">
-              <button onClick={() => setStreet(false)} className={`rounded-full px-3 py-1 ${!street ? 'bg-white text-ink' : ''}`} aria-pressed={!street}>Photo</button>
-              <button onClick={() => setStreet(true)} className={`rounded-full px-3 py-1 ${street ? 'bg-white text-ink' : ''}`} aria-pressed={street} data-testid="guide-street-toggle">Street level</button>
-            </div>
-          </div>
+        <article key={ch.slug} className="guide-card absolute inset-x-2 bottom-[4.75rem] z-20 max-h-[46vh] overflow-y-auto rounded-2xl bg-paper/95 shadow-2xl backdrop-blur sm:inset-x-auto sm:left-4 sm:top-20 sm:bottom-24 sm:max-h-none sm:w-[420px]" data-testid="guide-card">
           <div className="p-5">
-            {!street && ch.credit && <p className="-mt-3 mb-3 text-[10px] text-muted">{ch.credit}</p>}
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brick">Chapter {step} of {chapters.length}{ch.eyebrow ? ` · ${ch.eyebrow}` : ''}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brick">Stop {step} of {chapters.length}{ch.eyebrow ? ` · ${ch.eyebrow}` : ''}</p>
             <h2 className="mt-1 font-serif text-3xl leading-tight">{ch.name}</h2>
             <p className="mt-3 font-serif text-[1.07rem] leading-relaxed text-ink/90">{ch.text}</p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -216,8 +219,22 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
               <a href={`https://www.google.com/maps/dir/?api=1&destination=${ch.lat},${ch.lng}`} target="_blank" rel="noopener noreferrer" className="btn-ghost">Directions</a>
               {ch.website && <a href={ch.website} target="_blank" rel="noopener noreferrer" className="btn-ghost">Official website ↗</a>}
             </div>
+            {mode === 'street' && <p className="mt-3 text-[11px] text-muted">Street-level imagery © Google; it may be a few years old. Drag to look around.</p>}
           </div>
         </article>
+      )}
+
+      {/* Next stop hotspot */}
+      {ch && next && !picker && (
+        <button onClick={() => go(step + 1)} className="absolute right-3 top-1/2 z-20 hidden max-w-[260px] -translate-y-1/2 items-center gap-3 rounded-full bg-black/55 py-1.5 pl-1.5 pr-4 text-left text-white shadow-lg backdrop-blur hover:bg-black/70 sm:flex" data-testid="guide-next-hotspot">
+          <span className="relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-white/20">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {next.image ? <img src={next.image} alt="" className="h-full w-full object-cover" /> : <span className="text-sm">{step + 1}</span>}
+            <span className="guide-hotspot-ring absolute inset-0 rounded-full" />
+          </span>
+          <span className="min-w-0"><span className="block text-[10px] uppercase tracking-[0.16em] text-white/70">Next stop · {distText(metersBetween(ch, next))} away</span><span className="block truncate font-serif text-[15px]">{next.name}</span></span>
+          <span aria-hidden>→</span>
+        </button>
       )}
 
       {/* End */}
@@ -236,23 +253,69 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
       )}
 
       {/* Captions */}
-      {captions && caption && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-[66vh] z-30 flex justify-center px-4 sm:bottom-24" aria-live="polite">
+      {captions && caption && step > 0 && step < end && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(46vh+5.5rem)] z-30 flex justify-center px-4 sm:bottom-[5.5rem] sm:left-[440px]" aria-live="polite">
           <p className="max-w-xl rounded-lg bg-black/75 px-4 py-2 text-center text-sm text-white" data-testid="guide-caption">{caption}</p>
         </div>
       )}
 
-      {/* Player controls */}
-      {step > 0 && (
-        <div className="absolute bottom-[calc(62vh+8px)] left-1/2 z-30 -translate-x-1/2 sm:bottom-5" data-testid="guide-controls">
-          <div className="flex items-center gap-1 rounded-full bg-black/65 p-1.5 text-white shadow-lg backdrop-blur">
-            <button onClick={() => go(step - 1)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/15" aria-label="Previous chapter" data-testid="guide-prev">⏮</button>
-            {canSpeak && <button onClick={() => { if (!playing) prime(step); setPlaying((p) => !p); }} className="grid h-10 w-10 place-items-center rounded-full bg-white/15 hover:bg-white/25" aria-label={playing ? 'Pause narration' : 'Play narration'} data-testid="guide-play">{playing ? '❚❚' : '▶'}</button>}
-            <button onClick={() => go(step + 1)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/15" aria-label="Next chapter" data-testid="guide-next">⏭</button>
-            {canSpeak && <button onClick={() => setCaptions((c) => !c)} className={`grid h-10 w-10 place-items-center rounded-full text-[11px] font-bold hover:bg-white/15 ${captions ? '' : 'opacity-50'}`} aria-pressed={captions} aria-label="Captions">CC</button>}
+      {/* Stop picker sheet */}
+      {picker && (
+        <div className="absolute inset-x-0 bottom-16 z-40 border-t border-white/10 bg-[#141b21]/95 pb-4 pt-3 text-white shadow-2xl backdrop-blur" role="dialog" aria-label="All stops" data-testid="guide-picker">
+          <div className="flex flex-wrap items-center gap-2 px-4">
+            <div className="flex flex-wrap gap-1" role="tablist" aria-label="Filter by kind of place">
+              {[null, ...cats].map((c) => (
+                <button key={c || 'all'} role="tab" aria-selected={cat === c} onClick={() => setCat(c)} className={`rounded-full px-3 py-1.5 text-xs ${cat === c ? 'bg-[#F4E9D8] font-semibold text-ink' : 'text-white/80 hover:bg-white/10'}`}>{c || 'All stops'}</button>
+              ))}
+            </div>
+            <label className="ml-auto flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs">
+              <span aria-hidden>⌕</span><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search stops" className="w-36 bg-transparent text-white placeholder:text-white/50 focus:outline-none" data-testid="guide-picker-search" />
+            </label>
+            <button onClick={() => setPicker(false)} className="grid h-8 w-8 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Close the list of stops">✕</button>
           </div>
-          {canSpeak && <p className="mt-1 text-center text-[10px] text-white/70 drop-shadow" data-testid="guide-voice">Narrated by {intro.narrator || 'a recorded voice'} (an ElevenLabs voice, not Howe Allen)</p>}
-          <div className="mx-auto mt-1.5 h-1 w-40 overflow-hidden rounded-full bg-white/25"><div className="h-full bg-white transition-all" style={{ width: `${progress}%` }} /></div>
+          <p className="mt-2 px-4 text-[11px] text-white/60" data-testid="guide-picker-count">{found.length} {found.length === 1 ? 'stop' : 'stops'}</p>
+          <ul className="mt-2 flex snap-x gap-3 overflow-x-auto px-4 pb-1">
+            {found.map(({ c, n }) => (
+              <li key={c.slug} className="w-52 shrink-0 snap-start">
+                <button onClick={() => { go(n); setPicker(false); }} className="group w-full text-left" aria-current={n === step ? 'step' : undefined} data-testid="guide-picker-card">
+                  <span className={`relative block aspect-[4/3] overflow-hidden rounded-lg ring-2 ${n === step ? 'ring-[#E9B872]' : 'ring-transparent group-hover:ring-white/40'}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {c.image ? <img src={c.image} alt="" className="h-full w-full object-cover transition group-hover:scale-105" /> : <span className="block h-full w-full bg-white/10" />}
+                    <span className="absolute left-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-[11px] font-semibold">{n}</span>
+                  </span>
+                  <span className={`mt-1.5 block truncate text-sm ${n === step ? 'font-semibold text-[#E9B872]' : 'text-white/90'}`}>{c.name}</span>
+                  {c.eyebrow && <span className="block truncate text-[11px] text-white/50">{c.eyebrow}</span>}
+                </button>
+              </li>
+            ))}
+            {!found.length && <li className="py-6 text-sm text-white/60">No stops match. <button onClick={() => { setQ(''); setCat(null); }} className="underline">Show all</button></li>}
+          </ul>
+        </div>
+      )}
+
+      {/* Bottom control bar */}
+      {step > 0 && (
+        <div className="absolute inset-x-0 bottom-0 z-40 flex h-16 items-center gap-2 border-t border-white/10 bg-[#141b21]/95 px-2 text-white backdrop-blur sm:px-3" data-testid="guide-controls">
+          <button onClick={() => setPicker((v) => !v)} aria-expanded={picker} className="flex min-w-0 max-w-[46%] items-center gap-2 rounded-full bg-white/10 py-1 pl-1 pr-3 hover:bg-white/15 sm:max-w-[300px]" data-testid="guide-picker-btn">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {ch?.image ? <img src={ch.image} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" /> : <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/15 text-xs">{step >= end ? '✓' : step}</span>}
+            <span className="min-w-0 truncate text-sm">{ch ? ch.name : 'The end'}</span>
+            <span aria-hidden className={`text-xs transition ${picker ? 'rotate-180' : ''}`}>▾</span>
+          </button>
+          {ch && <div className="mx-auto flex items-center gap-0.5 rounded-full bg-white/5 p-1" role="group" aria-label="View">
+            <ModeBtn id="photo" label="Photo" icon="▣" />
+            <ModeBtn id="street" label="Street level" icon="◎" />
+            <ModeBtn id="map" label="Map" icon="⌖" />
+          </div>}
+          <div className="ml-auto flex items-center gap-0.5">
+            <button onClick={() => go(step - 1)} className="hidden h-10 w-10 place-items-center rounded-full hover:bg-white/15 sm:grid" aria-label="Previous stop" data-testid="guide-prev">⏮</button>
+            {canSpeak && <button onClick={() => { if (!playing) prime(step); setPlaying((p) => !p); }} className="flex h-10 items-center gap-1.5 rounded-full bg-[#2F8FD0] px-4 text-sm font-semibold hover:bg-[#3a9ee0]" aria-label={playing ? 'Pause narration' : 'Play narration'} data-testid="guide-play">{playing ? '❚❚' : '▶'}<span className="hidden sm:inline">{playing ? 'Pause' : 'Play'}</span></button>}
+            <button onClick={() => go(step + 1)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/15" aria-label="Next stop" data-testid="guide-next">⏭</button>
+            {canSpeak && <button onClick={() => setCaptions((c) => !c)} className={`hidden h-10 w-10 place-items-center rounded-full text-[11px] font-bold hover:bg-white/15 sm:grid ${captions ? '' : 'opacity-50'}`} aria-pressed={captions} aria-label="Captions">CC</button>}
+            <button onClick={fullscreen} className="hidden h-10 w-10 place-items-center rounded-full hover:bg-white/15 sm:grid" aria-label="Full screen" data-testid="guide-fullscreen">⛶</button>
+          </div>
+          <div className="absolute inset-x-0 top-0 h-0.5 bg-white/10"><div className="h-full bg-[#E9B872] transition-all" style={{ width: `${progress}%` }} /></div>
+          {canSpeak && <p className="pointer-events-none absolute -top-5 right-3 text-[10px] text-white/70 drop-shadow" data-testid="guide-voice">Narrated by {intro.narrator || 'a recorded voice'} (an ElevenLabs voice, not Howe Allen)</p>}
         </div>
       )}
     </div>
@@ -261,5 +324,12 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
 
 function paddingFor() {
   if (typeof window === 'undefined') return undefined;
-  return window.innerWidth >= 640 ? { right: 420, left: 60, top: 40, bottom: 40 } : { bottom: Math.round(window.innerHeight * 0.6), top: 40, left: 40, right: 20 };
+  return window.innerWidth >= 640 ? { left: 470, right: 60, top: 60, bottom: 110 } : { bottom: Math.round(window.innerHeight * 0.5), top: 60, left: 30, right: 30 };
 }
+
+function metersBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const R = 6371000, r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const distText = (m: number) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1609.34).toFixed(1)} mi`);

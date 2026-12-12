@@ -59,3 +59,12 @@ body { font-family: var(--font-sans), system-ui, sans-serif; -webkit-font-smooth
 .poi-pop-body strong { display: block; font-family: var(--font-serif), Georgia, serif; font-size: 18px; font-weight: 400; margin-top: 2px; }
 .poi-pop-cta { display: block; margin-top: 6px; font-size: 12px; color: #2F5D7C; }
 @media (prefers-reduced-motion: reduce) { .county-dot.is-live .county-dot-pin, .poi-dot-in { animation: none; opacity: 1; transform: none; } }
+
+/* Guided tour stage */
+.guide-stage { animation: guide-fade .6s ease both; }
+@keyframes guide-fade { from { opacity: 0; } to { opacity: 1; } }
+.guide-kenburns { animation: guide-kb 24s ease-out both; transform-origin: 50% 45%; }
+@keyframes guide-kb { from { transform: scale(1.02); } to { transform: scale(1.12); } }
+.guide-hotspot-ring { box-shadow: 0 0 0 0 rgba(233,184,114,.7); animation: guide-ring 2s infinite; }
+@keyframes guide-ring { 0% { box-shadow: 0 0 0 0 rgba(233,184,114,.7); } 70% { box-shadow: 0 0 0 10px rgba(233,184,114,0); } 100% { box-shadow: 0 0 0 0 rgba(233,184,114,0); } }
+@media (prefers-reduced-motion: reduce) { .guide-kenburns, .guide-stage, .guide-hotspot-ring { animation: none; } }
