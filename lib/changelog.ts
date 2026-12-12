@@ -1,9 +1,19 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
-export const APP_VERSION = '0.6.1';
+export const APP_VERSION = '0.6.2';
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.6.2',
+    date: 'December 11, 2026',
+    shipped: [
+      'The guided tour is narrated again, now with a recorded voice: George, a warm British English stock voice from ElevenLabs, chosen by Denis. Every device hears the same voice. A line under the controls says it is an ElevenLabs voice, not Howe Allen.',
+      'Each stop’s recording is made once from that stop’s text and stored. When Howe edits a stop in Studio, a fresh recording is made the next time someone plays it.',
+      'Captions follow the sentence being read, and the tour moves on to the next stop when a recording ends.',
+    ],
+    notYet: ['The opening screen isn’t narrated: Start goes straight to stop 1.'],
+  },
   {
     version: '0.6.1',
     date: 'December 11, 2026',

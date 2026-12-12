@@ -19,3 +19,17 @@ export async function synthesize(voiceId: string, text: string): Promise<{ ok: t
     return { ok: true, audio: await r.arrayBuffer() };
   } catch (e) { return { ok: false, error: (e as Error).message }; }
 }
+
+/** Chosen narrator: George (Denis picked him on Dec 11, 2026). */
+export const NARRATOR = NARRATOR_VOICES[0];
+
+type NPlace = { name: string; why_stop?: string | null; summary?: string | null };
+type NTown = { name: string; tagline?: string | null; intro?: string | null };
+export const chapterText = (p: NPlace) => `${p.name}. ${p.why_stop ? `${p.why_stop} ${p.summary || ''}`.trim() : p.summary || ''}`.trim();
+export const introText = (c: NTown) => [`Welcome to ${c.name}`, c.tagline, c.intro].filter(Boolean).map((s) => String(s).trim().replace(/[.!?]?$/, '.')).join(' ');
+
+/** Short content hash, so the audio URL changes whenever the words or the voice change. */
+export async function narrationHash(text: string) {
+  const { createHash } = await import('node:crypto');
+  return createHash('sha256').update(`${NARRATOR.id}|${NARRATION_MODEL}|${text}`).digest('hex').slice(0, 16);
+}

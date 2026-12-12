@@ -10,21 +10,13 @@ import { streetViewEmbedUrl } from '@/lib/streetview';
 export type Chapter = {
   slug: string; name: string; eyebrow: string | null; lat: number; lng: number;
   image: string | null; imageAlt: string | null; credit: string | null; text: string; href: string; website: string | null;
+  audio?: string | null; narration?: string;
 };
 export type GuideIntro = { eyebrow: string; title: string; subtitle: string | null; text: string | null; image: string | null; imageAlt?: string | null; credit: string | null;
+  audio?: string | null; narration?: string; narrator?: string | null;
   guide?: { name: string; title: string; photo: string | null; href: string } | null };
 
-// Calm British male narrator from the device's own voices, best first. Falls back to any British English voice, then any English.
-const PREFERRED = ['Google UK English Male', 'Microsoft Ryan', 'Microsoft Thomas', 'Microsoft George', 'Daniel', 'Arthur', 'Oliver', 'Malcolm', 'Rocko (English (United Kingdom))'];
-function pickVoice(): SpeechSynthesisVoice | null {
-  const all = window.speechSynthesis.getVoices();
-  for (const name of PREFERRED) { const v = all.find((x) => x.name.startsWith(name) && /en[-_]GB/i.test(x.lang)); if (v) return v; }
-  return all.find((x) => /en[-_]GB/i.test(x.lang) && /male|ryan|thomas|george|daniel|arthur|oliver/i.test(x.name)) || all.find((x) => /en[-_]GB/i.test(x.lang)) || all.find((x) => /^en/i.test(x.lang)) || null;
-}
-
 const sentences = (t: string) => (t.match(/[^.!?]+[.!?]+(?:["”’)]+)?|[^.!?]+$/g) || [t]).map((s) => s.trim()).filter(Boolean);
-
-const DEVICE_VOICE = false;
 
 /** Chaptered, narrated guided mode: the map flies stop to stop, with a photo, story and street level for each. */
 export function Guided({ base, exitHref, intro, chapters, initialStep }: { base: string; exitHref: string; intro: GuideIntro; chapters: Chapter[]; initialStep: number }) {
@@ -41,17 +33,9 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
   const end = chapters.length + 1;
   const ch = step >= 1 && step <= chapters.length ? chapters[step - 1] : null;
 
-  const voice = useRef<SpeechSynthesisVoice | null>(null);
-  const [voiceName, setVoiceName] = useState<string | null>(null);
-  useEffect(() => {
-    // Device voices are switched off (Denis, Dec 11: "these are terrible"). Recorded ElevenLabs narration replaces them.
-    if (!DEVICE_VOICE || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    setCanSpeak(true);
-    const load = () => { voice.current = pickVoice(); setVoiceName(voice.current?.name || null); };
-    load();
-    window.speechSynthesis.addEventListener('voiceschanged', load);
-    return () => window.speechSynthesis.removeEventListener('voiceschanged', load);
-  }, []);
+  // Recorded narration (ElevenLabs, stock voice). Device voices were dropped on Dec 11 at Denis's request.
+  const audio = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => { setCanSpeak(!!(intro.audio || chapters.some((c) => c.audio))); }, [intro.audio, chapters]);
 
   // Map
   useEffect(() => {
@@ -95,34 +79,28 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
 
   const go = useCallback((n: number) => setStep(Math.max(0, Math.min(end, n))), [end]);
 
-  // Narration: speak sentence by sentence so captions follow along; advance when done if playing.
+  // Narration: play the recorded clip for this step; captions follow the sentence being read; advance when done.
   useEffect(() => {
     if (!canSpeak) return;
-    const synth = window.speechSynthesis;
-    synth.cancel();
+    audio.current?.pause();
     setCaption('');
     if (!playing) return;
-    const text = ch ? `${ch.name}. ${ch.text}` : step === 0 ? [intro.title, intro.subtitle, intro.text].filter(Boolean).join('. ') : '';
-    if (!text) { setPlaying(false); return; }
+    const src = ch ? ch.audio : step === 0 ? intro.audio : null;
+    const text = ch ? ch.narration || `${ch.name}. ${ch.text}` : intro.narration || '';
+    if (!src) { if (step < end) { const t = setTimeout(() => go(step + 1), 4000); return () => clearTimeout(t); } setPlaying(false); return; }
     const parts = sentences(text);
-    let i = 0, cancelled = false;
-    const next = () => {
-      if (cancelled) return;
-      if (i >= parts.length) {
-        setCaption('');
-        if (playingRef.current) setTimeout(() => { if (!cancelled && playingRef.current) go(step + 1); }, 1200);
-        return;
-      }
-      const u = new SpeechSynthesisUtterance(parts[i]);
-      if (voice.current) { u.voice = voice.current; u.lang = voice.current.lang; } else u.lang = 'en-GB';
-      u.rate = 0.9; u.pitch = 0.92;
-      setCaption(parts[i]);
-      u.onend = () => { i++; next(); };
-      u.onerror = () => { i++; next(); };
-      synth.speak(u);
+    const total = parts.reduce((n, x) => n + x.length, 0) || 1;
+    const a = new Audio(src); a.preload = 'auto'; audio.current = a;
+    let cancelled = false;
+    a.ontimeupdate = () => {
+      if (!a.duration) return;
+      const at = (a.currentTime / a.duration) * total; let acc = 0;
+      for (const x of parts) { acc += x.length; if (at <= acc) { setCaption(x); break; } }
     };
-    const t = setTimeout(next, ch ? 1800 : 300); // let the camera move first
-    return () => { cancelled = true; clearTimeout(t); synth.cancel(); };
+    a.onended = () => { setCaption(''); if (!cancelled && playingRef.current) setTimeout(() => { if (!cancelled && playingRef.current) go(step + 1); }, 1200); };
+    a.onerror = () => { setCaption(''); };
+    const t = setTimeout(() => { a.play().catch(() => setPlaying(false)); }, ch ? 1600 : 200); // let the camera move first
+    return () => { cancelled = true; clearTimeout(t); a.pause(); a.src = ''; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, playing, canSpeak]);
 
@@ -261,7 +239,7 @@ export function Guided({ base, exitHref, intro, chapters, initialStep }: { base:
             <button onClick={() => go(step + 1)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/15" aria-label="Next chapter" data-testid="guide-next">⏭</button>
             {canSpeak && <button onClick={() => setCaptions((c) => !c)} className={`grid h-10 w-10 place-items-center rounded-full text-[11px] font-bold hover:bg-white/15 ${captions ? '' : 'opacity-50'}`} aria-pressed={captions} aria-label="Captions">CC</button>}
           </div>
-          {canSpeak && <p className="mt-1 text-center text-[10px] text-white/70 drop-shadow" data-testid="guide-voice">Narration: computer voice{voiceName ? ` (${voiceName.replace(/\s*\(.*\)$/, '')})` : ''}</p>}
+          {canSpeak && <p className="mt-1 text-center text-[10px] text-white/70 drop-shadow" data-testid="guide-voice">Narrated by {intro.narrator || 'a recorded voice'} (an ElevenLabs voice, not Howe Allen)</p>}
           <div className="mx-auto mt-1.5 h-1 w-40 overflow-hidden rounded-full bg-white/25"><div className="h-full bg-white transition-all" style={{ width: `${progress}%` }} /></div>
         </div>
       )}
