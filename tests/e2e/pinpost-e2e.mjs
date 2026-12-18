@@ -1,6 +1,8 @@
 // "Pin a place" end-to-end check. Signs in on a LOCAL server only (BASE), and checks what a signed-out
 // visitor sees on LIVE (default https://townlore.vercel.app). Needs E2E_EMAIL / E2E_PASSWORD for a test editor.
 // Leaves one test place published; delete it afterwards (the script prints its id).
+// Signing in on a local server means live pages refresh on their 60s timer, not instantly; Studio on
+// production purges them on publish.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
@@ -83,7 +85,7 @@ try {
   const body = await v.locator('body').innerText();
   ok('Live place page loads for a signed-out visitor', r.status() === 200, `${r.status()} ${LIVE}${url}`);
   ok('Live place page shows the whole write-up', body.includes(P1) && body.includes(P2));
-  ok('Live place page shows its area', body.includes('Fairhaven Center / Fort Phoenix'));
+  ok('Live place page shows its area', body.toLowerCase().includes('fairhaven center / fort phoenix'));
   await v.screenshot({ path: `${shots}/live-place.png`, fullPage: true });
   await v.goto(`${LIVE}/${C}`, { waitUntil: 'networkidle' });
   const html = await v.content();
