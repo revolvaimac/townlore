@@ -237,3 +237,62 @@ export async function deleteEntity(kind: Kind, communitySlug: string, id: string
     return { ok: true };
   } catch (e) { return { ok: false, error: (e as Error).message }; }
 }
+
+// ---- simple "pin and post" composer -----------------------------------------------------------------
+/** Plain text from markdown, for an automatic short introduction. */
+function plainIntro(md: string | null) {
+  if (!md) return null;
+  const para = md.split(/\n\s*\n/).map((p) => p.trim()).find((p) => p && !/^(#|!\[|>|-\s|\*\s)/.test(p));
+  if (!para) return null;
+  const t = para.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*_`#>]/g, '').replace(/\s+/g, ' ').trim();
+  if (t.length <= 280) return t;
+  const cut = t.slice(0, 280); return `${cut.slice(0, cut.lastIndexOf(' ')) || cut}…`;
+}
+
+/**
+ * Saves from the simple composer: only the fields it shows are changed, everything else on the place
+ * (set in the full editor) is kept. Then publishes it, unless the author chose to keep it as a draft.
+ */
+export async function quickSavePlace(communitySlug: string, id: string | null, f: FormData, publishNow: boolean): Promise<Result & { url?: string }> {
+  try {
+    const { sb, user, c } = await ctx(communitySlug);
+    const name = str(f, 'name');
+    if (!name) return { ok: false, error: 'Give the place a name.' };
+    const lat = num(f, 'lat'), lng = num(f, 'lng');
+    if (publishNow && (lat == null || lng == null)) return { ok: false, error: 'Find the address (or tap the map) so the place gets its pin, then publish.' };
+    const body = str(f, 'body');
+    let base: Record<string, unknown> = {};
+    let rowId = id;
+    if (rowId) {
+      const { data: d } = await sb.from('content_drafts').select('data').eq('entity_type', 'place').eq('entity_id', rowId).maybeSingle();
+      base = (d?.data as Record<string, unknown>) || (await snapshot(sb, 'place', rowId));
+    }
+    const { data: comm } = await sb.from('communities').select('curator_name').eq('id', c.id).maybeSingle();
+    const { data: prof } = await sb.from('profiles').select('display_name').eq('id', user.id).maybeSingle();
+    const overlay: Record<string, unknown> = {
+      name, lat, lng, address: str(f, 'address'),
+      coord_source: lat == null ? null : (str(f, 'coord_source') || (base.lat === lat && base.lng === lng ? base.coord_source : null) || 'Placed by the author in townlore Studio'),
+      neighborhood_id: str(f, 'neighborhood_id'), category_id: str(f, 'category_id'), body,
+      featured_image_url: str(f, 'featured_image_url'), featured_image_alt: str(f, 'featured_image_alt'), image_credit: str(f, 'image_credit'),
+      website_url: str(f, 'website_url'),
+    };
+    const merged: Record<string, unknown> = { show_address: true, sources: [], tags: [], visit_tags: [], gallery: [], videos: [], extra_category_ids: [], extra_area_ids: [], is_pick: false, ...base, ...overlay };
+    if (!merged.summary || (base.summary && base.summary === plainIntro((base.body as string) || null))) merged.summary = plainIntro(body);
+    if (!merged.author_name) merged.author_name = prof?.display_name || comm?.curator_name || null;
+    merged.slug = await uniqueSlug(sb, 'places', c.id, (base.slug as string) || name, rowId);
+    if (!rowId) {
+      const { data: row, error } = await sb.from('places').insert({ community_id: c.id, slug: merged.slug, name, status: 'draft', created_by: user.id }).select('id').single();
+      if (error) return { ok: false, error: error.message };
+      rowId = row.id;
+    }
+    const data = pick(merged, FIELDS.place);
+    const { error } = await sb.from('content_drafts').upsert({ entity_type: 'place', entity_id: rowId, community_id: c.id, data, updated_by: user.id, updated_at: new Date().toISOString() });
+    if (error) return { ok: false, error: error.message };
+    if (publishNow) {
+      const p = await publish('place', communitySlug, rowId!);
+      if (!p.ok) return { ok: false, error: `Saved as a draft, but not published: ${p.error}` };
+    }
+    revalidatePath(`/studio/${c.slug}`, 'layout');
+    return { ok: true, id: rowId!, url: `/${c.slug}/places/${merged.slug}` };
+  } catch (e) { return { ok: false, error: (e as Error).message }; }
+}
