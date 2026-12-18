@@ -33,17 +33,17 @@ function Login() {
     <main className="grid min-h-dvh place-items-center bg-ivory px-4">
       <form onSubmit={submit} className="w-full max-w-sm rounded-2xl border border-line bg-paper p-7 shadow-sm">
         <Wordmark />
-        <h1 className="mt-5 font-serif text-2xl">Studio sign in</h1>
-        <p className="mt-1 text-sm text-muted">For townlore curators and editors.</p>
+        <h1 className="mt-5 font-serif text-3xl">Sign in</h1>
+        <p className="mt-1 text-sm text-muted">For townlore authors. You stay signed in on this device.</p>
         <label className="label mt-6" htmlFor="email">Email</label>
-        <input id="email" type="email" required autoComplete="email" className="field" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input id="email" type="email" required autoComplete="email" inputMode="email" autoCapitalize="none" className="field py-3 text-base" value={email} onChange={(e) => setEmail(e.target.value)} />
         {mode === 'password' && (<>
           <label className="label mt-4" htmlFor="password">Password</label>
-          <input id="password" type="password" required autoComplete="current-password" className="field" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <input id="password" type="password" required autoComplete="current-password" className="field py-3 text-base" value={password} onChange={(e) => setPassword(e.target.value)} />
         </>)}
-        <button className="btn-primary mt-6 w-full" disabled={busy}>{busy ? 'One moment…' : mode === 'password' ? 'Sign in' : 'Email me a link'}</button>
+        <button className="btn-primary mt-6 w-full py-3 text-base" disabled={busy}>{busy ? 'One moment…' : mode === 'password' ? 'Sign in' : 'Email me a link'}</button>
         <button type="button" className="mt-3 w-full text-sm text-harbor hover:underline" onClick={() => { setMode(mode === 'password' ? 'link' : 'password'); setMsg(null); }}>
-          {mode === 'password' ? 'Email me a sign-in link instead' : 'Use a password instead'}
+          {mode === 'password' ? 'Forgot your password? Email me a sign-in link' : 'Use my password instead'}
         </button>
         {msg && <p role="status" className="mt-4 rounded bg-sand px-3 py-2 text-sm text-ink">{msg}</p>}
       </form>

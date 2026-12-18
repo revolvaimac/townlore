@@ -1,10 +1,24 @@
 /** Plain-language release notes. Add an entry with every deploy and bump APP_VERSION to match. */
-export const APP_VERSION = '0.10.0';
+export const APP_VERSION = '0.11.0';
 /** Date entries in America/New_York (Denis's time), not UTC. */
 
 export type Release = { version: string; date: string; shipped: string[]; notYet?: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.11.0',
+    date: 'December 18, 2026',
+    shipped: [
+      'Pin a place: a new, simple page in Studio for Howe. Type a street address and press Find, and a pin drops on the map (drag it to nudge). Then name the place, tap which part of town it is in, add a photo if you like, and write as much as you want. One button publishes it: the pin appears on the Fairhaven map and the place gets its own page with the write-up.',
+      'Places already on the list open in the same simple page for editing. The full editor is still one click away for sources, tags, galleries and visit details.',
+      'Sign in is simpler: email and password, with larger boxes, and you stay signed in on that device. Short addresses: townlore.vercel.app/login and /write.',
+      'The areas of Fairhaven now follow Howe’s list: Fairhaven Center / Fort Phoenix, Sconticut Neck, West Island, Wilbur Point, East Fairhaven, North Fairhaven, Oxford Village / Poverty Point, Fairhaven High School Area, and Route 6 Corridor.',
+    ],
+    notYet: [
+      'The new areas have no written descriptions or drawn outlines yet; those are Howe’s to write.',
+      'Howe still needs to open his invitation link once to set his password.',
+    ],
+  },
   {
     version: '0.10.0',
     date: 'December 12, 2026',

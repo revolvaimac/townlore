@@ -4,11 +4,11 @@ import maplibregl from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
 import { MAP_ATTRIBUTION, MAP_STYLE } from '@/lib/site';
 
-export function PinMap({ communitySlug, center, zoom, lat, lng, onChange }: { communitySlug: string; center: [number, number]; zoom: number; lat: number | null; lng: number | null; onChange: (lat: number | null, lng: number | null, src?: string, address?: string) => void }) {
+export function PinMap({ communitySlug, center, zoom, lat, lng, onChange, initialQuery = '', big = false, label = 'Location', placeholder = 'Find an address, or click the map to drop a pin' }: { communitySlug: string; center: [number, number]; zoom: number; lat: number | null; lng: number | null; onChange: (lat: number | null, lng: number | null, src?: string, address?: string) => void; initialQuery?: string; big?: boolean; label?: string; placeholder?: string }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const marker = useRef<maplibregl.Marker | null>(null);
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(initialQuery);
   const [results, setResults] = useState<{ label: string; lat: number; lng: number }[]>([]);
   const [searching, setSearching] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -34,33 +34,39 @@ export function PinMap({ communitySlug, center, zoom, lat, lng, onChange }: { co
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const choose = (r: { label: string; lat: number; lng: number }) => {
+    place([r.lng, r.lat]); map.current?.flyTo({ center: [r.lng, r.lat], zoom: 17 });
+    const parts = r.label.split(',').map((x) => x.trim());
+    const addr = /^\d+[a-z]?$/i.test(parts[0]) ? `${parts[0]} ${parts[1] || ''}`.trim() : parts.slice(0, 2).join(', ');
+    cb.current(+r.lat.toFixed(6), +r.lng.toFixed(6), 'OpenStreetMap (Nominatim) address match, checked by curator', addr);
+    setResults([]); setNote(null);
+  };
+
   const search = async () => {
     if (!q.trim()) return; setSearching(true); setNote(null);
     try {
       const r = await fetch(`/api/geocode?community=${communitySlug}&q=${encodeURIComponent(q)}`);
-      const j = await r.json(); setResults(j.results || []);
-      if (!j.results?.length) setNote('No match inside the town. Try a street address, or click the map.');
+      const j = await r.json(); const rows = (j.results || []) as { label: string; lat: number; lng: number }[];
+      if (rows.length === 1) choose(rows[0]); else setResults(rows);
+      if (rows.length > 1) setNote('Pick the right match below.');
+      if (!rows.length) setNote('No match inside the town. Try a street address, or click the map.');
     } finally { setSearching(false); }
   };
 
   return (
     <div>
-      <span className="label">Location</span>
+      <span className="label">{label}</span>
       <div className="mb-2 flex gap-2">
-        <input className="field" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); search(); } }} placeholder="Find an address, or click the map to drop a pin" data-testid="geocode-input" />
-        <button type="button" className="btn-ghost shrink-0" onClick={search} disabled={searching}>{searching ? 'Searching…' : 'Find'}</button>
+        <input className={`field ${big ? 'py-3 text-base' : ''}`} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); search(); } }} placeholder={placeholder} aria-label="Address" data-testid="geocode-input" />
+        <button type="button" className={`${big ? 'btn-primary px-5' : 'btn-ghost'} shrink-0`} onClick={search} disabled={searching} data-testid="geocode-find">{searching ? 'Searching…' : 'Find'}</button>
       </div>
       {results.length > 0 && (
         <ul className="mb-2 max-h-40 overflow-y-auto rounded-md border border-line bg-white text-sm">{results.map((r, i) => (
-          <li key={i}><button type="button" className="w-full px-3 py-2 text-left hover:bg-sand" data-testid="geocode-result" onClick={() => {
-            place([r.lng, r.lat]); map.current?.flyTo({ center: [r.lng, r.lat], zoom: 17 });
-            cb.current(+r.lat.toFixed(6), +r.lng.toFixed(6), 'OpenStreetMap (Nominatim) address match, checked by curator', r.label.split(',').slice(0, 2).join(',').trim());
-            setResults([]);
-          }}>{r.label}</button></li>
+          <li key={i}><button type="button" className="w-full px-3 py-2 text-left hover:bg-sand" data-testid="geocode-result" onClick={() => choose(r)}>{r.label}</button></li>
         ))}</ul>
       )}
       {note && <p className="mb-2 text-sm text-muted">{note}</p>}
-      <div ref={el} className="h-[340px] w-full overflow-hidden rounded-lg border border-line" data-testid="pin-map" />
+      <div ref={el} className={`${big ? "h-[300px] sm:h-[380px]" : "h-[340px]"} w-full overflow-hidden rounded-lg border border-line`} data-testid="pin-map" />
       <div className="mt-1 flex items-center justify-between text-xs text-muted">
         <span>{lat != null && lng != null ? `Pin: ${lat.toFixed(5)}, ${lng.toFixed(5)} · drag to adjust` : 'No pin yet'}</span>
         {lat != null && <button type="button" className="hover:text-brick" onClick={() => { marker.current?.remove(); marker.current = null; cb.current(null, null); }}>Clear pin</button>}
